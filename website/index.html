@@ -1,15 +1,104 @@
+<!DOCTYPE html>
 <html lang="en-US">
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>BrowseGPT | AI browser automation Chrome extension</title>
-    <meta name="description" content="GPT, take the wheel! Let AI click, navigate, and enter text into your web page.">
-    <meta name="keywords" content="ChatGPT Chrome extension, OpenAI Chrome extension, AI browser automation">
+    <meta name="description" content="BrowseGPT is an open-source Chrome extension that automates your browser with AI. Describe a task in plain English and it clicks, types, and navigates web pages for you using Claude or OpenAI GPT models.">
+    <link rel="canonical" href="https://browsegpt.ai/">
+    <link rel="alternate" type="text/markdown" title="BrowseGPT summary for LLMs" href="https://browsegpt.ai/llms.txt">
     <meta property="og:title" content="BrowseGPT | AI browser automation Chrome extension">
     <meta property="og:site_name" content="BrowseGPT">
-    <meta property="og:url" content="https://browsegpt.ai">
-    <meta property="og:description" content="GPT, take the wheel! Let AI click, navigate, and enter text into your web page.">
+    <meta property="og:url" content="https://browsegpt.ai/">
+    <meta property="og:description" content="Open-source Chrome extension that lets AI click, type, and navigate web pages for you. Describe a task in plain English and watch it run.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://browsegpt.ai/BrowseGPT.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="BrowseGPT | AI browser automation Chrome extension">
+    <meta name="twitter:description" content="Open-source Chrome extension that lets AI click, type, and navigate web pages for you.">
+    <meta name="twitter:image" content="https://browsegpt.ai/BrowseGPT.jpg">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://browsegpt.ai/#app",
+          "name": "BrowseGPT",
+          "url": "https://browsegpt.ai/",
+          "description": "Open-source Chrome extension that automates your web browser with AI. You describe a task in natural language and a large language model (Claude or OpenAI GPT) reads the page and issues CLICK, ENTER_TEXT, and NAVIGATE commands, one step at a time, explaining each decision.",
+          "applicationCategory": "BrowserApplication",
+          "applicationSubCategory": "AI browser automation",
+          "operatingSystem": "Chrome, Chromium-based browsers",
+          "softwareVersion": "2.0",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "downloadUrl": "https://chrome.google.com/webstore/detail/browsegpt/gpcljmgannpkbohdomdibbbngpphkemd",
+          "installUrl": "https://chrome.google.com/webstore/detail/browsegpt/gpcljmgannpkbohdomdibbbngpphkemd",
+          "codeRepository": "https://github.com/danielpquinn/browsegpt",
+          "image": "https://browsegpt.ai/BrowseGPT.jpg",
+          "video": {
+            "@type": "VideoObject",
+            "name": "BrowseGPT demo: AI browser automation in Chrome",
+            "description": "Demo of BrowseGPT completing a web task by clicking, typing, and navigating on its own.",
+            "embedUrl": "https://www.youtube.com/embed/6LcL0SDkcY4",
+            "thumbnailUrl": "https://i.ytimg.com/vi/6LcL0SDkcY4/hqdefault.jpg"
+          },
+          "featureList": [
+            "Natural-language browser automation",
+            "Clicks links and buttons, types into forms, and navigates to URLs",
+            "Explains the reason for every action",
+            "Works with Anthropic Claude or OpenAI GPT models",
+            "Open source and self-hostable"
+          ],
+          "keywords": "AI browser automation, browser agent, AI web agent, Chrome extension, LLM browser automation, Claude browser automation, ChatGPT browser automation, automate web tasks with AI"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://browsegpt.ai/#website",
+          "url": "https://browsegpt.ai/",
+          "name": "BrowseGPT",
+          "about": { "@id": "https://browsegpt.ai/#app" }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is BrowseGPT?",
+              "acceptedAnswer": { "@type": "Answer", "text": "BrowseGPT is a free, open-source Chrome extension for AI browser automation. You type a goal in plain English, such as \"find a place to stay in Seattle on February 22nd\", and an AI model operates the current tab for you by clicking, typing, and navigating until the task is done." }
+            },
+            {
+              "@type": "Question",
+              "name": "How does BrowseGPT automate the browser?",
+              "acceptedAnswer": { "@type": "Answer", "text": "BrowseGPT converts the current page into a compact, numbered outline of its interactive elements and sends it, along with your goal and the steps taken so far, to a large language model. The model replies with a single command (CLICK, ENTER_TEXT, NAVIGATE, or DONE) and a reason. The extension performs the command in the page and repeats until the task is complete." }
+            },
+            {
+              "@type": "Question",
+              "name": "Which AI models does BrowseGPT use?",
+              "acceptedAnswer": { "@type": "Answer", "text": "BrowseGPT uses Anthropic's Claude (Claude Haiku 4.5 by default) and can be switched to OpenAI GPT models. You can override the model with an environment variable when running the server." }
+            },
+            {
+              "@type": "Question",
+              "name": "Is BrowseGPT free?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes. BrowseGPT is free and open source. If you run the server yourself, you pay only for API usage with your own Anthropic or OpenAI API key." }
+            },
+            {
+              "@type": "Question",
+              "name": "How is BrowseGPT different from Selenium, Playwright, or Puppeteer?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Selenium, Playwright, and Puppeteer are scripting frameworks: you write code with selectors for every step. BrowseGPT needs no code or selectors. You describe the outcome in natural language and the AI decides which elements to click and what to type, inside your normal Chrome browser." }
+            },
+            {
+              "@type": "Question",
+              "name": "Is BrowseGPT safe to use?",
+              "acceptedAnswer": { "@type": "Answer", "text": "BrowseGPT is experimental. It can click the wrong element or get stuck in a loop, and page content is sent to an AI model. Avoid using it on pages with private information or where a wrong action could cause harm, such as banking or checkout pages." }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-X1FKG1ERZF"></script>
@@ -20,21 +109,19 @@
 
       gtag('config', 'G-X1FKG1ERZF');
     </script>
-  </head>
-  <body>
     <style>
       body {
-        padding: 0;
+        padding: 0 16px;
         margin: 0;
         color: #083592;
         font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
         background-image: url("/Bolt.jpg"), url("/Click.jpg"), url("/Search.jpg"), url("/Bolt.jpg"), url("/Click.jpg"), url("/Search.jpg");
-        background-position: 10% 200px, 20% 80px, 14% 400px, 80% 200px, 90% 500px, 90% 100px;;
+        background-position: 10% 200px, 20% 80px, 14% 400px, 80% 200px, 90% 500px, 90% 100px;
         background-size: 57px 60px, 67px 69px, 69px 70px, 57px 60px, 67px 69px, 69px 70px;
         background-repeat: no-repeat;
       }
 
-      p {
+      p, li, dd {
         font-size: 18px;
         line-height: 30px;
       }
@@ -47,15 +134,46 @@
       h2 {
         font-size: 32px;
         font-weight: 500;
+        margin-top: 60px;
+      }
+
+      h3 {
+        font-size: 22px;
+        font-weight: 500;
+        margin-bottom: 4px;
       }
 
       a {
         color: #083592;
-        text-decoration: none;
       }
 
       a:hover {
         color: #072A72;
+      }
+
+      code {
+        font-size: 16px;
+        background: #EAEEF6;
+        padding: 2px 6px;
+        border-radius: 4px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 17px;
+      }
+
+      th, td {
+        text-align: left;
+        padding: 10px;
+        border-bottom: 1px solid #C9D3EA;
+        vertical-align: top;
+      }
+
+      img {
+        max-width: 100%;
+        height: auto;
       }
 
       .mb-l {
@@ -70,10 +188,16 @@
         max-width: 800px;
         margin: 0 auto;
         padding-top: 40px;
+        padding-bottom: 60px;
       }
 
       .text-center {
         text-align: center;
+      }
+
+      .lead {
+        font-size: 21px;
+        line-height: 34px;
       }
 
       .get-extension {
@@ -83,7 +207,8 @@
         padding: 20px 40px;
         font-size: 32px;
         font-weight: 500;
-        box-shadow: 0 9px 20px rgba(53, 71, 108, 75);
+        text-decoration: none;
+        box-shadow: 0 9px 20px rgba(53, 71, 108, 0.75);
         border-radius: 10px;
         justify-content: center;
         align-items: center;
@@ -93,31 +218,114 @@
         background-color: #072A72;
         color: #EAEEF6;
       }
-      
+
       .video {
         aspect-ratio: 16 / 9;
         width: 100%;
+        border: 0;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      @media (max-width: 600px) {
+        h1 { font-size: 32px; }
+        h2 { font-size: 26px; }
+        .get-extension { font-size: 22px; padding: 16px 20px; }
       }
     </style>
-    <div class="main">
-      <div class="text-center mb-l">
+  </head>
+  <body>
+    <main class="main">
+      <header class="text-center mb-l">
         <div class="mb-l">
-          <img src="/BrowseGPT.jpg" width="404" height="269" />
+          <img src="/BrowseGPT.jpg" width="404" height="269" alt="BrowseGPT logo">
         </div>
-        <div class="mb-l">
-          <h1><strong>BrowseGPT</strong>: Automate your browser with AI</h1>
-        </div>
-        <a href="https://chrome.google.com/webstore/detail/browsegpt/gpcljmgannpkbohdomdibbbngpphkemd" target="_blank" class="get-extension"><img class="mr-s" src="/Chrome.png" width="63" height="63" /> Get the chrome extension</a>
-      </div>
+        <h1><strong>BrowseGPT</strong>: Automate your browser with AI</h1>
+        <p class="lead"><strong>BrowseGPT is a free, open-source Chrome extension for AI browser automation.</strong> Describe a task in plain English and an AI model (Claude or OpenAI GPT) clicks, types, and navigates web pages for you, explaining every step as it goes.</p>
+        <a href="https://chrome.google.com/webstore/detail/browsegpt/gpcljmgannpkbohdomdibbbngpphkemd" target="_blank" rel="noopener" class="get-extension"><img class="mr-s" src="/Chrome.png" width="63" height="63" alt=""> Get the Chrome extension</a>
+      </header>
 
-      <div class="video-container">
-        <iframe class="video" src="https://www.youtube.com/embed/6LcL0SDkcY4" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-      </div>
-  
-      <h2>How it works</h2>
-      <p>Give BrowseGPT instructions like "Find a place to stay in Seattle on February 22nd" or "buy a children's book on Amazon", and it will use artificial intelligence to attempt to complete the task for you. BrowseGPT uses OpenAI's GPT-3 model to process web pages and issue commands like CLICK, ENTER_TEXT or NAVIGATE.</p>
-      <p>Is it useful? Sort of... sometimes it will get stuck in a loop, click on the wrong thing, or navigate to a URL that 404s. It provides a reason for every decision it makes so you can help it correct course if necessary.</p>
-      <p>⚠️ This is an experimental extension and should be used with caution. Don't use this on pages with private information, or pages where taking the wrong action could cause a serious problem. ⚠️</p>
-    </div>
+      <section aria-labelledby="demo">
+        <h2 id="demo">Demo</h2>
+        <iframe class="video" src="https://www.youtube.com/embed/6LcL0SDkcY4" title="BrowseGPT demo: AI browser automation in Chrome" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+      </section>
+
+      <section aria-labelledby="how-it-works">
+        <h2 id="how-it-works">How AI browser automation works in BrowseGPT</h2>
+        <ol>
+          <li><strong>You give it a goal</strong>, like "Find a place to stay in Seattle on February 22nd" or "Buy a children's book on Amazon".</li>
+          <li><strong>It reads the page.</strong> BrowseGPT turns the current tab into a compact, numbered outline of its links, buttons, and inputs.</li>
+          <li><strong>An AI model picks the next action.</strong> The outline, your goal, and the steps so far go to a large language model, which returns one command: <code>CLICK</code>, <code>ENTER_TEXT</code>, <code>NAVIGATE</code>, or <code>DONE</code>, plus the reason for it.</li>
+          <li><strong>It acts and repeats.</strong> The extension performs the command in your browser and loops until the task is done.</li>
+        </ol>
+        <p>Because every step comes with a reason, you can see what the AI is thinking and help it correct course when it gets stuck.</p>
+      </section>
+
+      <section aria-labelledby="use-cases">
+        <h2 id="use-cases">What you can automate</h2>
+        <ul>
+          <li>Searching travel and booking sites for dates and destinations</li>
+          <li>Finding and comparing products on shopping sites</li>
+          <li>Filling in search boxes and simple web forms</li>
+          <li>Navigating multi-page flows without writing a script</li>
+          <li>Prototyping and experimenting with LLM-powered web agents</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="features">
+        <h2 id="features">Features</h2>
+        <dl>
+          <dt><h3>No code, no selectors</h3></dt>
+          <dd>Describe the outcome in natural language. The AI decides what to click and what to type.</dd>
+          <dt><h3>Runs in your own Chrome browser</h3></dt>
+          <dd>BrowseGPT works in the tab you already have open, with no separate headless browser.</dd>
+          <dt><h3>Claude or OpenAI GPT</h3></dt>
+          <dd>Uses Anthropic's Claude (Claude Haiku 4.5 by default) and can be switched to OpenAI GPT models.</dd>
+          <dt><h3>Explains every action</h3></dt>
+          <dd>Each step includes the AI's reasoning, so its behavior is easy to follow and debug.</dd>
+          <dt><h3>Open source</h3></dt>
+          <dd>The extension and server code are on <a href="https://github.com/danielpquinn/browsegpt">GitHub</a>. Run it locally with your own API key.</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="compare">
+        <h2 id="compare">BrowseGPT vs. traditional browser automation</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>BrowseGPT</th><th>Selenium / Playwright / Puppeteer</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">How you define a task</th><td>Plain English goal</td><td>Code with selectors for each step</td></tr>
+              <tr><th scope="row">Handles unfamiliar sites</th><td>Yes, the AI reads each page</td><td>Only sites you've scripted</td></tr>
+              <tr><th scope="row">Where it runs</th><td>Your everyday Chrome browser</td><td>A separate, usually headless, browser</td></tr>
+              <tr><th scope="row">Reliability</th><td>Experimental and can make mistakes</td><td>Deterministic once written</td></tr>
+              <tr><th scope="row">Best for</th><td>Ad-hoc tasks and exploring AI web agents</td><td>Repeatable tests and production scraping</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="faq">
+        <h2 id="faq">Frequently asked questions</h2>
+
+        <h3>What is BrowseGPT?</h3>
+        <p>BrowseGPT is a free, open-source Chrome extension for AI browser automation. You type a goal in plain English and an AI model operates the current tab for you by clicking, typing, and navigating until the task is done.</p>
+
+        <h3>Which AI models does BrowseGPT use?</h3>
+        <p>BrowseGPT uses Anthropic's Claude (Claude Haiku 4.5 by default) and can be switched to OpenAI GPT models. You can override the model with an environment variable when running the server.</p>
+
+        <h3>Is BrowseGPT free?</h3>
+        <p>Yes. BrowseGPT is free and open source. If you run the server yourself, you pay only for API usage with your own Anthropic or OpenAI API key.</p>
+
+        <h3>How is BrowseGPT different from Selenium, Playwright, or Puppeteer?</h3>
+        <p>Those are scripting frameworks where you write code with selectors for every step. BrowseGPT needs no code: you describe the outcome and the AI decides which elements to interact with, inside your normal Chrome browser.</p>
+
+        <h3>Is BrowseGPT safe to use?</h3>
+        <p>⚠️ BrowseGPT is experimental. It can click the wrong thing, get stuck in a loop, or navigate to a URL that 404s, and page content is sent to an AI model. Don't use it on pages with private information, or where taking the wrong action could cause a serious problem, such as banking or checkout pages.</p>
+      </section>
+    </main>
   </body>
 </html>

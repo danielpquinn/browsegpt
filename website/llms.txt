@@ -1,0 +1,25 @@
+# BrowseGPT
+
+> BrowseGPT is a free, open-source Chrome extension for AI browser automation. You describe a task in plain English and an AI model (Anthropic Claude or OpenAI GPT) clicks, types, and navigates web pages in your own Chrome browser, explaining the reason for every step.
+
+## How it works
+
+1. You give it a goal, e.g. "Find a place to stay in Seattle on February 22nd".
+2. The extension turns the current page into a compact, numbered outline of its links, buttons, and inputs.
+3. The outline, the goal, and the previous steps are sent to a large language model, which returns one command: CLICK, ENTER_TEXT, NAVIGATE, or DONE, with a reason.
+4. The extension performs the command and repeats until the task is complete.
+
+## Key facts
+
+- Type: Chrome extension (Manifest V3), version 2.0
+- Price: free and open source; self-hosted use needs your own Anthropic or OpenAI API key
+- Models: Claude Haiku 4.5 by default; OpenAI GPT models supported; configurable via environment variables
+- Compared with Selenium, Playwright, or Puppeteer: no code or selectors, works on unfamiliar sites, runs in your everyday browser; less deterministic
+- Status: experimental; can click the wrong element or loop. Not for pages with private information or high-stakes actions.
+
+## Links
+
+- [Website](https://browsegpt.ai/)
+- [Chrome Web Store](https://chrome.google.com/webstore/detail/browsegpt/gpcljmgannpkbohdomdibbbngpphkemd)
+- [Source code on GitHub](https://github.com/danielpquinn/browsegpt)
+- [Demo video](https://www.youtube.com/watch?v=6LcL0SDkcY4)
