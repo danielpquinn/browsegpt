@@ -11,7 +11,7 @@
   /**
    * @typedef Action
    * @type {object}
-   * @property {"CLICK" | "NAVIGATE" | "ENTER_TEXT"} action
+   * @property {"CLICK" | "NAVIGATE" | "ENTER_TEXT" | "DONE"} action
    * @property {number} id
    * @property {string} value
    * @property {string} el

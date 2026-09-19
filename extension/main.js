@@ -8,7 +8,7 @@
 /**
  * @typedef Action
  * @type {object}
- * @property {"CLICK" | "NAVIGATE" | "ENTER_TEXT"} action
+ * @property {"CLICK" | "NAVIGATE" | "ENTER_TEXT" | "DONE"} action
  * @property {number} id
  * @property {string} value
  * @property {string} el
@@ -174,6 +174,9 @@ form.addEventListener("submit", async (e) => {
     });
 
     commandResponse = await res.json();
+    if (!res.ok) {
+      throw new Error(commandResponse.error || `Server error ${res.status}`);
+    }
     /** @type Command */
     const command = JSON.parse(commandResponse.command);
 

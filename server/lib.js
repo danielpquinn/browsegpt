@@ -1,121 +1,116 @@
-const { Configuration, OpenAIApi } = require("openai");
+const Anthropic = require("@anthropic-ai/sdk");
+const OpenAI = require("openai");
 
-const configuration = new Configuration({
-  apiKey: process.env.OPENAI_KEY,
-});
-const openai = new OpenAIApi(configuration);
-
-const getMessages = ({ previousSteps, url, html, objective }) => ([
-  {
-    role: "system",
-    content:
-      `You are an automation system that accepts simplified HTML for the current page and an objective. Based on the provided objective, you will first generate short summary of the page you're on, along with any details that are relevant to your objective. Then you'll provide a suggested action to take on the HTML to achieve the objective. Simplified HTML is provided in the format \`{id} {element} {text}\`, for example \`5 LINK Buy now\`. Available actions that you can take are CLICK, NAVIGATE and ENTER_TEXT. Your goal is to accomplish the objective in the fewest number of actions possible. The \`action\` in your response can only include \`id\`s for elements in the requests's \`html\` field. You can only ENTER_TEXT into an INPUT.`,
-  },
-  {
-    role: "user",
-    content: `{
-"previousSteps": [],
-"url": "https://cnn.com",
-"html": "0 NAV
-  1 LINK Finance
-  2 LINK World
-  3 LINK Politics
-  4 LINK AD Airbnb",
-"objective": "Book an place to stay in Seattle for February 22nd"
-}`,
-  },
-  {
-    role: "assistant",
-    content: `{
-  "reason": "No previous steps. This is the CNN home page with top stories. This page is not related to my goal of booking an Airbnb. Based on the objective, the next step is to navigate to Airbnb.com",
-  "step": "Navigate to airbnb.com",
-  "action": { "action": "NAVIGATE", "value": "https://airbnb.com" }
-}`
-  },
-  {
-    role: "user",
-    content: `{
-  "previousSteps": [ "Navigate to airbnb.com" ],
-  "url": "https://airbnb.com",
-  "html": "0 LINK Cabins
-1 INPUT label=Search destinations, value=None
-2 LINK Beachfront",
-  "objective": "Book an AirBnB in Seattle for February 22nd"
-}`
-  },
-  {
-    role: "assistant",
-    content: `{
-  "reason": "Navigated to Airbnb.com. This is the Airbnb home page and no destination has been entered. Based on the objective, The next step is to search for Seattle listings",
-  "step": "Search for Seattle listings",
-  "action": { "action": "ENTER_TEXT", "id": 1, "value": "Seattle" }
-}`
-  },
-  {
-    role: "user",
-    content: `{
-  "previousSteps": [ "Navigate to airbnb.com", "Search for Seattle listings" ],
-  "url": "https://airbnb.com/s/Seattle",
-  "html": "0 BUTTON 22 Wednesday February 2023
-1 INPUT label=Search destinations, value=Seattle",
-  "objective": "Book an AirBnB in Seattle for February 22nd"
-}`
-  },
-  {
-    role: "assistant",
-    content: `{
-  "reason": "Navigated to Airbnb.com and searched for Seattle listings. This is the Airbnb listings page. Based on the objective, the next step is to specify a date",
-  "step": "Specify check in date",
-  "action": { "action": "CLICK", "id": 0 }
-}`
-  },
-  {
-    role: "user",
-    content: `{
-  "previousSteps": [],
-  "url": "https://www.google.com/search?q=Bistro+Vida+Menlo+Park",
-  "html": "0 MAIN
-  1 HEADING Search Results
-  2 LINK Bistro Vida HOME
-3 BUTTON Reserve a table",
-  "objective": "Make a reservation for 4 at bistro vida in Menlo Park at 7pm"
-}`
-  },
-  {
-    role: "assistant",
-    content: `{
-  "reason": "No previous steps were taken. This is the Google search results page. Based on the objective, the next step is to reserve a table",
-  "step": "Click on the reservation link",
-  "action": { "action": "CLICK", "id": 3 }
-}`
-  },
-  {
-    role: "user",
-    content: `{
-  "previousSteps": ${JSON.stringify(previousSteps)},
-  "url": "${url}",
-  "html": "${html}",
-  "objective": "${objective}"
-}`
-  }
-]);
-
-module.exports.getCommand = async (input) => {
-  console.log(`v${input?.version || "1.0"} ${input?.objective}`);
-
-  try {
-    const completion = await openai.createChatCompletion({
-      model: "gpt-3.5-turbo",
-      messages: getMessages(input),
-    });
-    return completion.data.choices[0].message.content;
-  } catch (e) {
-    console.error(e);
-    return JSON.stringify({
-      id: "0",
-      action: "CLICK",
-      value: null,
-      reason: "Could not get command",
-    });
-  }
+// MODEL_PROVIDER picks the backend: "anthropic" (default) or "openai".
+// MODEL overrides the provider's default model.
+const PROVIDER = (process.env.MODEL_PROVIDER || "anthropic").toLowerCase();
+const DEFAULT_MODELS = {
+  anthropic: "claude-haiku-4-5",
+  openai: "gpt-5.4-mini",
 };
+const MODEL = process.env.MODEL || DEFAULT_MODELS[PROVIDER];
+
+if (!DEFAULT_MODELS[PROVIDER]) {
+  throw new Error(`Unknown MODEL_PROVIDER "${PROVIDER}"; use "anthropic" or "openai"`);
+}
+
+// Shape consumed by extension/main.js and extension/content.js.
+const COMMAND_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["reason", "step", "action"],
+  properties: {
+    reason: { type: "string" },
+    step: { type: "string" },
+    action: {
+      type: "object",
+      additionalProperties: false,
+      required: ["action", "id", "value"],
+      properties: {
+        action: { type: "string", enum: ["CLICK", "NAVIGATE", "ENTER_TEXT", "DONE"] },
+        id: { anyOf: [{ type: "integer" }, { type: "null" }] },
+        value: { anyOf: [{ type: "string" }, { type: "null" }] },
+      },
+    },
+  },
+};
+
+const SYSTEM_PROMPT = `You drive a web browser, one action at a time, to accomplish a user's objective.
+
+Each request is a JSON object with:
+- objective: what the user wants done.
+- url: the current page URL (may be truncated).
+- previousSteps: short descriptions of the steps already taken, oldest first. The last one may or may not have succeeded; check the current page to tell.
+- html: a simplified view of the page. Each line is \`{id} {ELEMENT} {text}\`, indented to show nesting, e.g. \`5 LINK Buy now\` or \`1 INPUT label=Search destinations, value=None\`. Only the first part of the page is included.
+
+Respond with the single next action that makes the most progress toward the objective:
+- CLICK: click element \`id\`. value is null.
+- ENTER_TEXT: type \`value\` into element \`id\`, which must be an INPUT (or other text field).
+- NAVIGATE: go to the absolute URL in \`value\`. id is null. Prefer this when you know the right site and the current page isn't useful.
+- DONE: the objective is complete, or can't go further without the user (e.g. login, payment, or a choice only they can make). id and value are null; explain in reason.
+
+Fields:
+- reason: one or two sentences. Say what page this is, what has been done, and why this action comes next.
+- step: a short imperative description of this action, e.g. "Search for Seattle listings". It becomes the next entry in previousSteps.
+- action.id must be an id that appears in this request's html. Never invent ids.
+
+Don't repeat a step that previousSteps shows already worked. If the same step appears several times in a row, it isn't working; try something else.
+
+Example: objective "Book a place to stay in Seattle for February 22nd", previousSteps ["Navigate to airbnb.com"], html containing \`1 INPUT label=Search destinations, value=None\`:
+{"reason": "This is the Airbnb home page with no destination entered. Next, search for Seattle.", "step": "Search for Seattle listings", "action": {"action": "ENTER_TEXT", "id": 1, "value": "Seattle"}}`;
+
+const buildUserMessage = ({ previousSteps = [], url = "", html = "", objective = "" }) =>
+  JSON.stringify({ objective, url, previousSteps, html });
+
+let anthropic;
+let openai;
+
+const callAnthropic = async (userMessage) => {
+  anthropic ??= new Anthropic();
+  const response = await anthropic.messages.create({
+    model: MODEL,
+    max_tokens: 1024,
+    system: SYSTEM_PROMPT,
+    messages: [{ role: "user", content: userMessage }],
+    output_config: { format: { type: "json_schema", schema: COMMAND_SCHEMA } },
+  });
+  if (response.stop_reason !== "end_turn") {
+    throw new Error(`Model stopped early: ${response.stop_reason}`);
+  }
+  const text = response.content.find((block) => block.type === "text");
+  return text.text;
+};
+
+const callOpenAI = async (userMessage) => {
+  // OPENAI_KEY is the variable name this project used originally.
+  openai ??= new OpenAI({ apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_KEY });
+  const completion = await openai.chat.completions.create({
+    model: MODEL,
+    messages: [
+      { role: "system", content: SYSTEM_PROMPT },
+      { role: "user", content: userMessage },
+    ],
+    response_format: {
+      type: "json_schema",
+      json_schema: { name: "browser_command", strict: true, schema: COMMAND_SCHEMA },
+    },
+  });
+  const choice = completion.choices[0];
+  if (choice.finish_reason !== "stop" || !choice.message.content) {
+    throw new Error(`Model stopped early: ${choice.message.refusal || choice.finish_reason}`);
+  }
+  return choice.message.content;
+};
+
+// Returns the command as a JSON string, which the extension parses.
+// Errors propagate so the caller returns a failure instead of a made-up action.
+module.exports.getCommand = async (input) => {
+  console.log(`v${input?.version || "1.0"} [${PROVIDER}/${MODEL}] ${input?.objective}`);
+  const userMessage = buildUserMessage(input || {});
+  const command = PROVIDER === "openai" ? await callOpenAI(userMessage) : await callAnthropic(userMessage);
+  JSON.parse(command); // guard: never forward malformed JSON to the extension
+  return command;
+};
+
+module.exports.SYSTEM_PROMPT = SYSTEM_PROMPT;
+module.exports.COMMAND_SCHEMA = COMMAND_SCHEMA;
