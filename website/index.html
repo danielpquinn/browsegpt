@@ -133,6 +133,8 @@
       /* Hero */
       .site-hero { position: relative; padding: 80px 0 72px; overflow: hidden; }
       .site-hero .site-wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 56px; align-items: center; }
+      .site-sketch { display: block; width: 280px; max-width: 100%; height: auto; margin: 0 0 28px; border-radius: 7.55% / 11.3%; /* the drawing's own 61px corners on an 808×540 image */ box-shadow: var(--ui-ring), var(--ui-shadow-lg); rotate: -2deg; transition: rotate var(--ui-slow) var(--ui-ease-spring), translate var(--ui-slow) var(--ui-ease-spring); }
+      .site-sketch:hover { rotate: 0deg; translate: 0 -3px; }
       .site-hero h1 { margin: 16px 0 18px; font-size: clamp(36px, 5vw, 56px); font-weight: 400; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
       .site-hero h1 strong { font-weight: 600; color: var(--ui-brand-text); }
       .site-lead { margin: 0 0 28px; max-width: 34em; font-size: 18px; line-height: 1.55; color: var(--ui-ink-2); text-wrap: pretty; }
@@ -216,6 +218,7 @@
         .site-explain { grid-template-columns: minmax(0, 1fr); }
         .site-nav .site-nav-hide { display: none; }
         .site-doodle { display: none; }
+        .site-sketch { width: 220px; margin-bottom: 22px; }
       }
       @media (max-width: 600px) {
         .site-wrap { padding: 0 16px; }
@@ -252,6 +255,7 @@
         <img class="site-doodle" src="/Search.jpg" width="69" height="70" alt="" style="right:3%;bottom:6%">
         <div class="site-wrap">
           <div>
+            <img class="site-sketch" src="/BrowseGPT.jpg" width="404" height="269" alt="BrowseGPT logo: a hand-drawn laptop with an eye on its screen">
             <span class="ui-badge ui-badge--brand"><i class="ui-badge__dot"></i>Free · Open source · Chrome extension</span>
             <h1><strong>BrowseGPT</strong>: Automate your browser with AI</h1>
             <p class="site-lead"><strong>BrowseGPT is a free, open-source Chrome extension for AI browser automation.</strong> Describe a task in plain English and an AI model (Claude or OpenAI GPT) clicks, types, and navigates web pages for you, explaining every step as it goes.</p>
