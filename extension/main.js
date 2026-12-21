@@ -10,9 +10,8 @@
  * @typedef {{ reason: string, step: string, action: Action }} Command
  */
 
-// Store installs get an update_url in their manifest; unpacked dev builds don't.
-const IS_DEV = !chrome.runtime.getManifest().update_url;
-const SERVER_URL = IS_DEV ? "http://localhost:3000/command" : "https://api.browsegpt.ai/command";
+// Run the server in server/ locally (see README). Point this at your own deployment for a release build.
+const SERVER_URL = "http://localhost:3000/command";
 const TURN_BUDGET = 10; // turns per Run before asking to continue
 const STEP_MEMORY = 10; // how many recent steps the model sees
 
