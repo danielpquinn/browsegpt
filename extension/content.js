@@ -418,9 +418,7 @@
         html: browserContent.html,
       });
     } else if (req.message === "run_command") {
-      // Reply once the action has finished so the popup knows when to take the next snapshot.
-      runCommand(req.command).then(() => res({ ok: true }));
-      return true;
+      runCommand(req.command);
     } else if (req.message === "clear_history") {
       used.clear();
     }

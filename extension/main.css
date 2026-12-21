@@ -1,281 +1,129 @@
-:root {
-  --brand: #083592;
-  --brand-hover: #072a72;
-  --text: #1a2340;
-  --muted: #5b6581;
-  --border: #d5dbeb;
-  --surface: #ffffff;
-  --surface-alt: #f3f5fa;
-  --danger: #b42318;
-  --danger-bg: #fdecea;
-  --success: #1b6e3a;
-  --success-bg: #e7f5ec;
-  --radius: 8px;
-}
-
-* {
-  box-sizing: border-box;
-}
 
 html,
 body {
   padding: 0;
   margin: 0;
-  color: var(--text);
-  background: var(--surface);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 14px;
-  line-height: 1.45;
+  color: #083592;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 100%;
 }
 
-a,
-.link {
-  color: var(--brand);
+.mb-s {
+  margin-bottom: 10px;
+}
+
+.mb-m {
+  margin-bottom: 20px;
+}
+
+.mr-s {
+  margin-right: 10px;
+}
+
+.row {
+  display: flex;
+}
+
+.align-items-center {
+  align-items: center;
+}
+
+.col {
+  flex: 1;
+}
+
+.text-right {
+  text-align: right;
+}
+
+a {
+  color: #083592;
   text-decoration: none;
-  font-size: 13px;
 }
 
 a:hover {
-  color: var(--brand-hover);
-  text-decoration: underline;
+  color: #072A72;
 }
 
 h3 {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 #header {
-  padding: 10px 16px;
-  /* Matches the background baked into logo.png. */
-  background: #e8eaf0;
-  border-bottom: 1px solid var(--border);
-}
-
-#header img {
-  display: block;
+  padding: 2px 10px;
+  background-color: #e8eaf0;
+  border-bottom: 2px solid #b2bedf;
 }
 
 .main {
-  padding: 16px;
+  padding: 20px;
 }
 
-/* Objective form */
-
 #objective-form {
-  margin-bottom: 16px;
+  width: 100%;
+  margin-bottom: 40px;
 }
 
 #objective-form label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: 6px;
+  display: inline-block;
+  width: 100%;
+  font-weight: 500;
+  margin-bottom: 10px;
 }
 
 #objective-form textarea {
   width: 100%;
-  padding: 8px 10px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  resize: vertical;
+  margin-bottom: 10px;
+  border-color: #B2BEDF;
+  border-radius: 4px;
 }
 
-#objective-form textarea:focus {
-  outline: 2px solid var(--brand);
-  outline-offset: -1px;
-  border-color: transparent;
+button {
+  border: none;
+  background-color: #083592;
+  border-radius: 10px;
+  color: #EAEEF6;
+  padding: 8px 16px;
+  font-weight: bold;
 }
 
-#objective-form textarea:disabled {
-  background: var(--surface-alt);
-  color: var(--muted);
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.btn {
-  border: 1px solid var(--brand);
-  background: var(--brand);
-  color: #fff;
-  border-radius: var(--radius);
-  padding: 7px 18px;
-  font: inherit;
-  font-weight: 600;
-}
-
-.btn:not(:disabled) {
+button:not(:disabled) {
   cursor: pointer;
 }
 
-.btn:not(:disabled):hover {
-  background: var(--brand-hover);
-  border-color: var(--brand-hover);
+button:not(:disabled):hover {
+  background-color: #072A72;
 }
 
-.btn:disabled {
-  opacity: 0.5;
+button:disabled {
+  opacity: 0.8;
 }
 
-.btn-secondary {
-  background: var(--surface);
-  color: var(--brand);
-}
-
-.btn-secondary:not(:disabled):hover {
-  background: var(--surface-alt);
-  border-color: var(--brand);
-}
-
-.btn-danger,
-.btn-danger:not(:disabled):hover {
-  background: var(--danger);
-  border-color: var(--danger);
-}
-
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.spinner {
+#clear-history {
   display: inline-block;
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--border);
-  border-top-color: var(--brand);
+  margin: 1rem 0;
+  font-size: 14px;
+}
+
+#loading {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 3px solid #b2bedf;
   border-radius: 50%;
-  animation: spin 0.9s linear infinite;
+  border-top-color: #083592;
+  animation: spin 1s ease-in-out infinite;
+  -webkit-animation: spin 1s ease-in-out infinite;
+}
+
+.hidden {
+  display: none !important;
 }
 
 @keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  to { -webkit-transform: rotate(360deg); }
 }
-
-/* Notices */
-
-.notice {
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  margin-bottom: 16px;
-  font-size: 13px;
-}
-
-.notice-error {
-  background: var(--danger-bg);
-  color: var(--danger);
-}
-
-.notice-done {
-  background: var(--success-bg);
-  color: var(--success);
-}
-
-/* Steps */
-
-.section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.empty {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.steps {
-  list-style: none;
-  margin: 0 0 16px;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.step {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 8px 10px;
-}
-
-.step-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.step-num {
-  color: var(--muted);
-  font-size: 12px;
-  min-width: 1.2em;
-}
-
-.step-title {
-  font-weight: 600;
-}
-
-.step-target {
-  margin: 4px 0 0 calc(1.2em + 8px);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.step-reason {
-  margin: 4px 0 0 calc(1.2em + 8px);
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.badge {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--surface-alt);
-  color: var(--brand);
-}
-
-.badge-done {
-  background: var(--success-bg);
-  color: var(--success);
-}
-
-/* Page snapshot */
-
-.snapshot summary {
-  cursor: pointer;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.snapshot pre {
-  max-height: 240px;
-  overflow: auto;
-  padding: 8px;
-  background: var(--surface-alt);
-  border-radius: var(--radius);
-  font-size: 11px;
+@-webkit-keyframes spin {
+  to { -webkit-transform: rotate(360deg); }
 }

@@ -1,10 +1,51 @@
 <html>
   <head>
     <title>BrowseGPT</title>
-    <link href="/main.css" rel="stylesheet"></link>
+    <link href="/main.css" rel="stylesheet" />
   </head>
   <body>
-    <div id="app"></div>
-    <script src="main-vue.js" type="module"></script>
+    <div id="app" data-v-app="">
+      <div>
+        <div id="header">
+          <img alt="BrowseGPT" src="logo.png" width="163" />
+        </div>
+        <div class="main">
+          <form id="objective-form">
+            <label for="objective">Instruction</label><br /><textarea
+              id="objective"
+            ></textarea>
+            <div class="row align-items-center">
+              <button type="submit" id="submit" class="mr-s">Submit</button
+              ><span id="loading" class="hidden"></span>
+            </div>
+          </form>
+          <button id="debug-get-browser-content" class="hidden">
+            Get browser content
+          </button>
+          <form id="debug-form" class="hidden">
+            <input type="text" id="debug-id" /><input
+              type="text"
+              id="debug-action"
+            /><input type="text" id="debug-value" /><button
+              type="submit"
+              id="debug-submit"
+            >
+              Run
+            </button>
+          </form>
+          <div id="error"></div>
+          <div class="row">
+            <div class="col"><h3>History</h3></div>
+            <div class="col text-right">
+              <a href="#" id="clear-history">Clear history</a>
+            </div>
+          </div>
+          <div id="history"></div>
+          <h3>Current page HTML</h3>
+          <pre id="html"></pre>
+        </div>
+      </div>
+    </div>
+    <script src="main.js" type="module"></script>
   </body>
 </html>
