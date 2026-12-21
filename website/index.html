@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-US">
+<html lang="en-US" data-theme="light">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,7 +31,7 @@
           "applicationCategory": "BrowserApplication",
           "applicationSubCategory": "AI browser automation",
           "operatingSystem": "Chrome, Chromium-based browsers",
-          "softwareVersion": "2.0",
+          "softwareVersion": "2.1",
           "isAccessibleForFree": true,
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
           "downloadUrl": "https://chrome.google.com/webstore/detail/browsegpt/gpcljmgannpkbohdomdibbbngpphkemd",
@@ -77,7 +77,7 @@
             {
               "@type": "Question",
               "name": "Which AI models does BrowseGPT use?",
-              "acceptedAnswer": { "@type": "Answer", "text": "BrowseGPT uses Anthropic's Claude (Claude Haiku 4.5 by default) and can be switched to OpenAI GPT models. You can override the model with an environment variable when running the server." }
+              "acceptedAnswer": { "@type": "Answer", "text": "BrowseGPT uses OpenAI GPT models (GPT-5.4 mini by default) and can be switched to Anthropic's Claude. You can override the model with an environment variable when running the server." }
             },
             {
               "@type": "Question",
@@ -109,223 +109,357 @@
 
       gtag('config', 'G-X1FKG1ERZF');
     </script>
+    <link rel="stylesheet" href="/components/ui.css">
     <style>
-      body {
-        padding: 0 16px;
-        margin: 0;
-        color: #083592;
-        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-        background-image: url("/Bolt.jpg"), url("/Click.jpg"), url("/Search.jpg"), url("/Bolt.jpg"), url("/Click.jpg"), url("/Search.jpg");
-        background-position: 10% 200px, 20% 80px, 14% 400px, 80% 200px, 90% 500px, 90% 100px;
-        background-size: 57px 60px, 67px 69px, 69px 70px, 57px 60px, 67px 69px, 69px 70px;
-        background-repeat: no-repeat;
-      }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; }
 
-      p, li, dd {
-        font-size: 18px;
-        line-height: 30px;
-      }
+      .site-wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-      h1 {
-        font-size: 42px;
-        font-weight: 500;
+      /* Top bar */
+      .site-top {
+        position: sticky; top: 0; z-index: 10;
+        background: color-mix(in oklab, var(--ui-paper) 82%, transparent);
+        -webkit-backdrop-filter: blur(14px) saturate(1.4);
+        backdrop-filter: blur(14px) saturate(1.4);
+        box-shadow: 0 1px 0 var(--ui-rule);
       }
+      .site-top .site-wrap { display: flex; align-items: center; gap: 10px; height: 60px; }
+      .site-brand { display: flex; align-items: center; gap: 8px; color: var(--ui-ink); font-weight: 600; font-size: 16px; letter-spacing: -0.015em; text-decoration: none; }
+      .site-brand img { width: 34px; height: 34px; object-fit: contain; }
+      .site-nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+      .site-nav a.ui-btn { text-decoration: none; }
 
-      h2 {
-        font-size: 32px;
-        font-weight: 500;
-        margin-top: 60px;
+      /* Hero */
+      .site-hero { position: relative; padding: 80px 0 72px; overflow: hidden; }
+      .site-hero .site-wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 56px; align-items: center; }
+      .site-hero h1 { margin: 16px 0 18px; font-size: clamp(36px, 5vw, 56px); font-weight: 400; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+      .site-hero h1 strong { font-weight: 600; color: var(--ui-brand-text); }
+      .site-lead { margin: 0 0 28px; max-width: 34em; font-size: 18px; line-height: 1.55; color: var(--ui-ink-2); text-wrap: pretty; }
+      .site-lead strong { font-weight: 500; color: var(--ui-ink); }
+      .site-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+      .site-cta .ui-btn { text-decoration: none; }
+      .site-cta .ui-btn img { width: 20px; height: 20px; margin-left: -4px; }
+      .site-fine { margin-top: 14px; font-size: 13px; color: var(--ui-ink-3); }
+
+      /* The original hand-drawn doodles, floating behind the hero. */
+      .site-doodle { position: absolute; z-index: 0; mix-blend-mode: multiply; opacity: 0.9; pointer-events: none; animation: site-float 7s ease-in-out infinite; }
+      .site-doodle:nth-of-type(2) { animation-delay: -2.3s; }
+      .site-doodle:nth-of-type(3) { animation-delay: -4.6s; }
+      .site-hero .site-wrap { position: relative; z-index: 1; }
+      @keyframes site-float { 50% { translate: 0 -8px; rotate: 3deg; } }
+
+      /* Product mock built from the components */
+      .site-panel { border-radius: 18px; background: var(--ui-paper); box-shadow: var(--ui-ring-strong), var(--ui-shadow-lg), 0 40px 80px -40px rgb(8 53 146 / 0.35); overflow: hidden; }
+      .site-panel__bar { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; background: var(--ui-surface); box-shadow: 0 1px 0 var(--ui-rule); font-weight: 600; letter-spacing: -0.015em; }
+      .site-panel__bar img { width: 26px; height: 26px; object-fit: contain; }
+      .site-panel__body { display: grid; gap: 10px; padding: 14px; }
+      .site-turns { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--ui-ink-3); font-variant-numeric: tabular-nums; }
+      .site-turns .ui-meter { flex: 1; }
+
+      /* Sections */
+      .site-section { padding: 80px 0 8px; }
+      .site-section h2 { scroll-margin-top: 84px; }
+      .site-section > .site-wrap > header { display: grid; gap: 8px; max-width: 40em; margin-bottom: 32px; }
+      .site-section h2 { margin: 0; font-size: clamp(26px, 3.2vw, 36px); font-weight: 400; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
+      .site-section header p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--ui-ink-2); text-wrap: pretty; }
+      .site-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+
+      .site-video { overflow: hidden; padding: 0; }
+      .site-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+
+      .site-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+      .site-steps li { counter-increment: step; padding: 20px; }
+      .site-steps li::before { content: counter(step, decimal-leading-zero); display: block; margin-bottom: 14px; font: 500 12px/1 var(--ui-mono); color: var(--ui-brand-text); }
+      .site-steps h3, .site-feature h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+      .site-steps p, .site-feature p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ui-ink-2); text-wrap: pretty; }
+      .site-note { margin: 18px 0 0; font-size: 15px; color: var(--ui-ink-2); }
+      .site-explain { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+
+      .site-uses { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+      .site-uses li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-size: 15px; }
+
+      .site-feature { padding: 20px; }
+      .site-feature .ui-badge { margin-bottom: 14px; }
+
+      .site-table { overflow-x: auto; padding: 4px; }
+      .site-table table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+      .site-table th, .site-table td { padding: 13px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--ui-rule); }
+      .site-table tr:last-child > * { border-bottom: 0; }
+      .site-table thead th { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ui-ink-3); }
+      .site-table tbody th { font-weight: 500; color: var(--ui-ink); white-space: nowrap; }
+      .site-table td { color: var(--ui-ink-2); }
+      .site-table td:nth-child(2) { color: var(--ui-ink); background: color-mix(in oklab, var(--ui-brand-soft) 55%, transparent); }
+
+      .site-faq { display: grid; gap: 8px; max-width: 760px; }
+      .site-faq .ui-card__title { white-space: normal; font-size: 15.5px; }
+      .site-faq .ui-message { font-size: 15px; }
+      .site-faq .ui-card__head { min-height: 54px; padding-left: 18px; }
+      .site-faq .ui-card__body { padding: 0 18px 18px; }
+
+      .site-final { margin: 96px 0 0; padding: 56px 24px; text-align: center; border-radius: 22px; background: radial-gradient(120% 140% at 50% 0%, #1747b0, #083592 55%, #062664); color: #fff; box-shadow: var(--ui-shadow-lg); }
+      .site-final h2 { margin: 0 0 10px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 400; letter-spacing: -0.025em; }
+      .site-final p { margin: 0 auto 26px; max-width: 30em; color: rgb(255 255 255 / 0.75); font-size: 17px; }
+      .site-final .ui-btn { --_bg: #fff; --_bg-hover: #eaeef6; --_fg: #083592; text-decoration: none; }
+      .site-final .ui-btn img { width: 20px; height: 20px; margin-left: -4px; }
+
+      .site-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 40px 0 56px; font-size: 13px; color: var(--ui-ink-3); }
+      .site-foot a { color: var(--ui-ink-2); text-decoration: none; }
+      .site-foot a:hover { color: var(--ui-ink); }
+      .site-foot span:first-child { margin-right: auto; }
+
+      a { color: var(--ui-brand-text); }
+
+      @media (max-width: 880px) {
+        .site-hero { padding: 48px 0 56px; }
+        .site-hero .site-wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+        .site-explain { grid-template-columns: minmax(0, 1fr); }
+        .site-nav .site-nav-hide { display: none; }
+        .site-doodle { display: none; }
       }
-
-      h3 {
-        font-size: 22px;
-        font-weight: 500;
-        margin-bottom: 4px;
-      }
-
-      a {
-        color: #083592;
-      }
-
-      a:hover {
-        color: #072A72;
-      }
-
-      code {
-        font-size: 16px;
-        background: #EAEEF6;
-        padding: 2px 6px;
-        border-radius: 4px;
-      }
-
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 17px;
-      }
-
-      th, td {
-        text-align: left;
-        padding: 10px;
-        border-bottom: 1px solid #C9D3EA;
-        vertical-align: top;
-      }
-
-      img {
-        max-width: 100%;
-        height: auto;
-      }
-
-      .mb-l {
-        margin-bottom: 60px;
-      }
-
-      .mr-s {
-        margin-right: 20px;
-      }
-
-      .main {
-        max-width: 800px;
-        margin: 0 auto;
-        padding-top: 40px;
-        padding-bottom: 60px;
-      }
-
-      .text-center {
-        text-align: center;
-      }
-
-      .lead {
-        font-size: 21px;
-        line-height: 34px;
-      }
-
-      .get-extension {
-        display: flex;
-        background-color: #083592;
-        color: #EAEEF6;
-        padding: 20px 40px;
-        font-size: 32px;
-        font-weight: 500;
-        text-decoration: none;
-        box-shadow: 0 9px 20px rgba(53, 71, 108, 0.75);
-        border-radius: 10px;
-        justify-content: center;
-        align-items: center;
-      }
-
-      .get-extension:hover {
-        background-color: #072A72;
-        color: #EAEEF6;
-      }
-
-      .video {
-        aspect-ratio: 16 / 9;
-        width: 100%;
-        border: 0;
-      }
-
-      .table-wrap {
-        overflow-x: auto;
-      }
-
       @media (max-width: 600px) {
-        h1 { font-size: 32px; }
-        h2 { font-size: 26px; }
-        .get-extension { font-size: 22px; padding: 16px 20px; }
+        .site-wrap { padding: 0 16px; }
+        .site-section { padding-top: 60px; }
+        .site-uses { grid-template-columns: minmax(0, 1fr); }
       }
     </style>
   </head>
-  <body>
-    <main class="main">
-      <header class="text-center mb-l">
-        <div class="mb-l">
-          <img src="/BrowseGPT.jpg" width="404" height="269" alt="BrowseGPT logo">
+  <body class="ui-root">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-chevron" viewBox="0 0 16 16"><path d="m4.5 6.25 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.74.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2Z"/></symbol>
+      </defs>
+    </svg>
+
+    <header class="site-top">
+      <div class="site-wrap">
+        <a class="site-brand" href="/"><img src="/icon.png" alt="" width="34" height="34">BrowseGPT</a>
+        <nav class="site-nav" aria-label="Sections">
+          <a class="ui-btn ui-btn--ghost ui-btn--sm site-nav-hide" href="#how-it-works">How it works</a>
+          <a class="ui-btn ui-btn--ghost ui-btn--sm site-nav-hide" href="#features">Features</a>
+          <a class="ui-btn ui-btn--ghost ui-btn--sm site-nav-hide" href="#faq">FAQ</a>
+          <a class="ui-btn ui-btn--sm" href="https://chrome.google.com/webstore/detail/browsegpt/gpcljmgannpkbohdomdibbbngpphkemd" target="_blank" rel="noopener">Get the extension</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="site-hero">
+        <img class="site-doodle" src="/Bolt.jpg" width="57" height="60" alt="" style="left:4%;top:68%">
+        <img class="site-doodle" src="/Click.jpg" width="67" height="69" alt="" style="left:44%;top:9%">
+        <img class="site-doodle" src="/Search.jpg" width="69" height="70" alt="" style="right:3%;bottom:6%">
+        <div class="site-wrap">
+          <div>
+            <span class="ui-badge ui-badge--brand"><i class="ui-badge__dot"></i>Free · Open source · Chrome extension</span>
+            <h1><strong>BrowseGPT</strong>: Automate your browser with AI</h1>
+            <p class="site-lead"><strong>BrowseGPT is a free, open-source Chrome extension for AI browser automation.</strong> Describe a task in plain English and an AI model (Claude or OpenAI GPT) clicks, types, and navigates web pages for you, explaining every step as it goes.</p>
+            <div class="site-cta">
+              <a class="ui-btn ui-btn--lg" href="https://chrome.google.com/webstore/detail/browsegpt/gpcljmgannpkbohdomdibbbngpphkemd" target="_blank" rel="noopener"><img src="/Chrome.png" width="20" height="20" alt="">Get the Chrome extension</a>
+              <a class="ui-btn ui-btn--lg ui-btn--secondary" href="https://github.com/danielpquinn/browsegpt" target="_blank" rel="noopener"><svg><use href="#i-github"/></svg>View on GitHub</a>
+            </div>
+          </div>
+
+          <div class="site-panel" aria-hidden="true">
+            <div class="site-panel__bar"><img src="/icon.png" alt="">BrowseGPT</div>
+            <div class="site-panel__body">
+              <div class="ui-composer" data-disabled>
+                <textarea rows="2" disabled tabindex="-1">Find a place to stay in Seattle on February 22nd</textarea>
+                <div class="ui-composer__bar">
+                  <span class="ui-composer__meta">Working…</span>
+                  <span class="ui-btn ui-btn--danger ui-btn--sm">Stop</span>
+                </div>
+              </div>
+              <div class="site-turns">
+                <span>Turn 3 of 10</span>
+                <div class="ui-meter" style="--n:10"><i data-on></i><i data-on></i><i data-on="current"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="ui-card" data-ui-collapsible>
+                <div class="ui-card__head" data-ui-toggle>
+                  <span class="ui-status" data-state="done"><svg><use href="#i-check"/></svg></span>
+                  <span class="ui-card__title">Search for Seattle listings</span>
+                  <span class="ui-card__meta">1 call · 1.4s</span>
+                  <svg class="ui-chevron"><use href="#i-chevron"/></svg>
+                </div>
+              </div>
+              <div class="ui-card" data-ui-collapsible>
+                <div class="ui-card__head" data-ui-toggle>
+                  <span class="ui-status" data-state="done"><svg><use href="#i-check"/></svg></span>
+                  <span class="ui-card__title">Open the date picker</span>
+                  <span class="ui-card__meta">1 call · 0.9s</span>
+                  <svg class="ui-chevron"><use href="#i-chevron"/></svg>
+                </div>
+              </div>
+              <div class="ui-card" data-ui-collapsible data-open data-state="running">
+                <div class="ui-card__head" data-ui-toggle>
+                  <span class="ui-status" data-state="running"></span>
+                  <span class="ui-card__title">Choose February 22</span>
+                  <span class="ui-card__meta">Turn 3</span>
+                  <svg class="ui-chevron"><use href="#i-chevron"/></svg>
+                </div>
+                <div class="ui-collapse"><div><div class="ui-card__body">
+                  <ol class="ui-steps">
+                    <li class="ui-step">
+                      <span class="ui-status" data-state="done"><svg><use href="#i-check"/></svg></span>
+                      <div class="ui-step__body"><p class="ui-message">The calendar is open on February. Selecting the 22nd sets the check-in date.</p></div>
+                    </li>
+                    <li class="ui-step">
+                      <span class="ui-status" data-state="running"></span>
+                      <div class="ui-step__body">
+                        <div class="ui-tool"><span class="ui-tool__name">click</span><span class="ui-tool__args">41 BUTTON 22, Thursday, February 22</span><span class="ui-tool__result">…</span></div>
+                      </div>
+                    </li>
+                  </ol>
+                </div></div></div>
+              </div>
+            </div>
+          </div>
         </div>
-        <h1><strong>BrowseGPT</strong>: Automate your browser with AI</h1>
-        <p class="lead"><strong>BrowseGPT is a free, open-source Chrome extension for AI browser automation.</strong> Describe a task in plain English and an AI model (Claude or OpenAI GPT) clicks, types, and navigates web pages for you, explaining every step as it goes.</p>
-        <a href="https://chrome.google.com/webstore/detail/browsegpt/gpcljmgannpkbohdomdibbbngpphkemd" target="_blank" rel="noopener" class="get-extension"><img class="mr-s" src="/Chrome.png" width="63" height="63" alt=""> Get the Chrome extension</a>
-      </header>
-
-      <section aria-labelledby="demo">
-        <h2 id="demo">Demo</h2>
-        <iframe class="video" src="https://www.youtube.com/embed/6LcL0SDkcY4" title="BrowseGPT demo: AI browser automation in Chrome" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
       </section>
 
-      <section aria-labelledby="how-it-works">
-        <h2 id="how-it-works">How AI browser automation works in BrowseGPT</h2>
-        <ol>
-          <li><strong>You give it a goal</strong>, like "Find a place to stay in Seattle on February 22nd" or "Buy a children's book on Amazon".</li>
-          <li><strong>It reads the page.</strong> BrowseGPT turns the current tab into a compact, numbered outline of its links, buttons, and inputs.</li>
-          <li><strong>An AI model picks the next action.</strong> The outline, your goal, and the steps so far go to a large language model, which returns one command: <code>CLICK</code>, <code>ENTER_TEXT</code>, <code>NAVIGATE</code>, or <code>DONE</code>, plus the reason for it.</li>
-          <li><strong>It acts and repeats.</strong> The extension performs the command in your browser and loops until the task is done.</li>
-        </ol>
-        <p>Because every step comes with a reason, you can see what the AI is thinking and help it correct course when it gets stuck.</p>
-      </section>
-
-      <section aria-labelledby="use-cases">
-        <h2 id="use-cases">What you can automate</h2>
-        <ul>
-          <li>Searching travel and booking sites for dates and destinations</li>
-          <li>Finding and comparing products on shopping sites</li>
-          <li>Filling in search boxes and simple web forms</li>
-          <li>Navigating multi-page flows without writing a script</li>
-          <li>Prototyping and experimenting with LLM-powered web agents</li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="features">
-        <h2 id="features">Features</h2>
-        <dl>
-          <dt><h3>No code, no selectors</h3></dt>
-          <dd>Describe the outcome in natural language. The AI decides what to click and what to type.</dd>
-          <dt><h3>Runs in your own Chrome browser</h3></dt>
-          <dd>BrowseGPT works in the tab you already have open, with no separate headless browser.</dd>
-          <dt><h3>Claude or OpenAI GPT</h3></dt>
-          <dd>Uses Anthropic's Claude (Claude Haiku 4.5 by default) and can be switched to OpenAI GPT models.</dd>
-          <dt><h3>Explains every action</h3></dt>
-          <dd>Each step includes the AI's reasoning, so its behavior is easy to follow and debug.</dd>
-          <dt><h3>Open source</h3></dt>
-          <dd>The extension and server code are on <a href="https://github.com/danielpquinn/browsegpt">GitHub</a>. Run it locally with your own API key.</dd>
-        </dl>
-      </section>
-
-      <section aria-labelledby="compare">
-        <h2 id="compare">BrowseGPT vs. traditional browser automation</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th></th><th>BrowseGPT</th><th>Selenium / Playwright / Puppeteer</th></tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row">How you define a task</th><td>Plain English goal</td><td>Code with selectors for each step</td></tr>
-              <tr><th scope="row">Handles unfamiliar sites</th><td>Yes, the AI reads each page</td><td>Only sites you've scripted</td></tr>
-              <tr><th scope="row">Where it runs</th><td>Your everyday Chrome browser</td><td>A separate, usually headless, browser</td></tr>
-              <tr><th scope="row">Reliability</th><td>Experimental and can make mistakes</td><td>Deterministic once written</td></tr>
-              <tr><th scope="row">Best for</th><td>Ad-hoc tasks and exploring AI web agents</td><td>Repeatable tests and production scraping</td></tr>
-            </tbody>
-          </table>
+      <section class="site-section" aria-labelledby="demo">
+        <div class="site-wrap">
+          <header>
+            <span class="ui-caption">Demo</span>
+            <h2 id="demo">Watch it work</h2>
+          </header>
+          <div class="ui-card site-video">
+            <iframe src="https://www.youtube.com/embed/6LcL0SDkcY4" title="BrowseGPT demo: AI browser automation in Chrome" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+          </div>
         </div>
       </section>
 
-      <section aria-labelledby="faq">
-        <h2 id="faq">Frequently asked questions</h2>
+      <section class="site-section" id="how-it-works-section" aria-labelledby="how-it-works">
+        <div class="site-wrap">
+          <header>
+            <span class="ui-caption">How it works</span>
+            <h2 id="how-it-works">How AI browser automation works in BrowseGPT</h2>
+          </header>
+          <ol class="site-steps">
+            <li class="ui-card"><h3>You give it a goal</h3><p>Like "Find a place to stay in Seattle on February 22nd" or "Buy a children's book on Amazon".</p></li>
+            <li class="ui-card"><h3>It reads the page</h3><p>BrowseGPT turns the current tab into a compact, numbered outline of its links, buttons, and inputs.</p></li>
+            <li class="ui-card"><h3>An AI model picks the next action</h3><p>The outline, your goal, and the steps so far go to a large language model, which returns one command: <code class="ui-code-inline">CLICK</code>, <code class="ui-code-inline">ENTER_TEXT</code>, <code class="ui-code-inline">NAVIGATE</code>, or <code class="ui-code-inline">DONE</code>, plus the reason for it.</p></li>
+            <li class="ui-card"><h3>It acts and repeats</h3><p>The extension performs the command in your browser and loops until the task is done.</p></li>
+          </ol>
+          <div class="site-explain">
+            <div class="ui-code ui-code--numbered">
+              <div class="ui-code__head"><span class="ui-code__title">What the model sees</span><span class="ui-code__meta">airbnb.com</span></div>
+              <pre><code><span class="ui-line"><span class="tok-num">0</span> <span class="tok-tag">HEADER</span></span><span class="ui-line">  <span class="tok-num">1</span> <span class="tok-tag">INPUT</span> <span class="tok-soft">label=Search destinations, value=None</span></span><span class="ui-line">  <span class="tok-num">2</span> <span class="tok-tag">BUTTON</span> <span class="tok-soft">Check in</span></span><span class="ui-line">  <span class="tok-num">3</span> <span class="tok-tag">BUTTON</span> <span class="tok-soft">Check out</span></span><span class="ui-line">  <span class="tok-num">4</span> <span class="tok-tag">BUTTON</span> <span class="tok-soft">Search</span></span><span class="ui-line"><span class="tok-num">5</span> <span class="tok-tag">LINK</span> <span class="tok-soft">Become a host</span></span></code></pre>
+            </div>
+            <div class="ui-code ui-code--inverted ui-code--wrap">
+              <div class="ui-code__head"><span class="ui-code__title">What it sends back</span><span class="ui-code__meta">one command</span></div>
+              <pre><code>{
+  <span class="tok-attr">"reason"</span>: <span class="tok-string">"This is the Airbnb home page with no destination entered. Next, search for Seattle."</span>,
+  <span class="tok-attr">"step"</span>: <span class="tok-string">"Search for Seattle listings"</span>,
+  <span class="tok-attr">"action"</span>: { <span class="tok-attr">"action"</span>: <span class="tok-string">"ENTER_TEXT"</span>, <span class="tok-attr">"id"</span>: <span class="tok-num">1</span>, <span class="tok-attr">"value"</span>: <span class="tok-string">"Seattle"</span> }
+}</code></pre>
+            </div>
+          </div>
+          <p class="site-note">Because every step comes with a reason, you can see what the AI is thinking and help it correct course when it gets stuck.</p>
+        </div>
+      </section>
 
-        <h3>What is BrowseGPT?</h3>
-        <p>BrowseGPT is a free, open-source Chrome extension for AI browser automation. You type a goal in plain English and an AI model operates the current tab for you by clicking, typing, and navigating until the task is done.</p>
+      <section class="site-section" aria-labelledby="use-cases">
+        <div class="site-wrap">
+          <header>
+            <span class="ui-caption">Use cases</span>
+            <h2 id="use-cases">What you can automate</h2>
+          </header>
+          <ul class="site-uses">
+            <li class="ui-card"><span class="ui-status" data-state="done"><svg><use href="#i-check"/></svg></span>Searching travel and booking sites for dates and destinations</li>
+            <li class="ui-card"><span class="ui-status" data-state="done"><svg><use href="#i-check"/></svg></span>Finding and comparing products on shopping sites</li>
+            <li class="ui-card"><span class="ui-status" data-state="done"><svg><use href="#i-check"/></svg></span>Filling in search boxes and simple web forms</li>
+            <li class="ui-card"><span class="ui-status" data-state="done"><svg><use href="#i-check"/></svg></span>Navigating multi-page flows without writing a script</li>
+            <li class="ui-card"><span class="ui-status" data-state="done"><svg><use href="#i-check"/></svg></span>Prototyping and experimenting with LLM-powered web agents</li>
+          </ul>
+        </div>
+      </section>
 
-        <h3>Which AI models does BrowseGPT use?</h3>
-        <p>BrowseGPT uses Anthropic's Claude (Claude Haiku 4.5 by default) and can be switched to OpenAI GPT models. You can override the model with an environment variable when running the server.</p>
+      <section class="site-section" id="features-section" aria-labelledby="features">
+        <div class="site-wrap">
+          <header>
+            <span class="ui-caption">Features</span>
+            <h2 id="features">Features</h2>
+          </header>
+          <div class="site-grid">
+            <article class="ui-card site-feature"><span class="ui-badge ui-badge--brand">Natural language</span><h3>No code, no selectors</h3><p>Describe the outcome in natural language. The AI decides what to click and what to type.</p></article>
+            <article class="ui-card site-feature"><span class="ui-badge ui-badge--brand">Your browser</span><h3>Runs in your own Chrome browser</h3><p>BrowseGPT works in the tab you already have open, with no separate headless browser.</p></article>
+            <article class="ui-card site-feature"><span class="ui-badge ui-badge--brand">Models</span><h3>OpenAI GPT or Claude</h3><p>Uses OpenAI GPT models (GPT-5.4 mini by default) and can be switched to Anthropic's Claude.</p></article>
+            <article class="ui-card site-feature"><span class="ui-badge ui-badge--brand">Transparent</span><h3>Explains every action</h3><p>Each step includes the AI's reasoning, so its behavior is easy to follow and debug.</p></article>
+            <article class="ui-card site-feature"><span class="ui-badge ui-badge--brand">Open source</span><h3>Open source</h3><p>The extension and server code are on <a href="https://github.com/danielpquinn/browsegpt">GitHub</a>. Run it locally with your own API key.</p></article>
+          </div>
+        </div>
+      </section>
 
-        <h3>Is BrowseGPT free?</h3>
-        <p>Yes. BrowseGPT is free and open source. If you run the server yourself, you pay only for API usage with your own Anthropic or OpenAI API key.</p>
+      <section class="site-section" aria-labelledby="compare">
+        <div class="site-wrap">
+          <header>
+            <span class="ui-caption">Compare</span>
+            <h2 id="compare">BrowseGPT vs. traditional browser automation</h2>
+          </header>
+          <div class="ui-card site-table">
+            <table>
+              <thead>
+                <tr><th></th><th>BrowseGPT</th><th>Selenium / Playwright / Puppeteer</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">How you define a task</th><td>Plain English goal</td><td>Code with selectors for each step</td></tr>
+                <tr><th scope="row">Handles unfamiliar sites</th><td>Yes, the AI reads each page</td><td>Only sites you've scripted</td></tr>
+                <tr><th scope="row">Where it runs</th><td>Your everyday Chrome browser</td><td>A separate, usually headless, browser</td></tr>
+                <tr><th scope="row">Reliability</th><td>Experimental and can make mistakes</td><td>Deterministic once written</td></tr>
+                <tr><th scope="row">Best for</th><td>Ad-hoc tasks and exploring AI web agents</td><td>Repeatable tests and production scraping</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-        <h3>How is BrowseGPT different from Selenium, Playwright, or Puppeteer?</h3>
-        <p>Those are scripting frameworks where you write code with selectors for every step. BrowseGPT needs no code: you describe the outcome and the AI decides which elements to interact with, inside your normal Chrome browser.</p>
+      <section class="site-section" id="faq-section" aria-labelledby="faq">
+        <div class="site-wrap">
+          <header>
+            <span class="ui-caption">FAQ</span>
+            <h2 id="faq">Frequently asked questions</h2>
+          </header>
+          <div class="site-faq">
+            <section class="ui-card" data-ui-collapsible data-open>
+              <button class="ui-card__head" type="button" data-ui-toggle><span class="ui-card__title" role="heading" aria-level="3">What is BrowseGPT?</span><svg class="ui-chevron"><use href="#i-chevron"/></svg></button>
+              <div class="ui-collapse"><div><div class="ui-card__body"><p class="ui-message">BrowseGPT is a free, open-source Chrome extension for AI browser automation. You type a goal in plain English and an AI model operates the current tab for you by clicking, typing, and navigating until the task is done.</p></div></div></div>
+            </section>
+            <section class="ui-card" data-ui-collapsible>
+              <button class="ui-card__head" type="button" data-ui-toggle><span class="ui-card__title" role="heading" aria-level="3">Which AI models does BrowseGPT use?</span><svg class="ui-chevron"><use href="#i-chevron"/></svg></button>
+              <div class="ui-collapse"><div><div class="ui-card__body"><p class="ui-message">BrowseGPT uses OpenAI GPT models (GPT-5.4 mini by default) and can be switched to Anthropic's Claude. You can override the model with an environment variable when running the server.</p></div></div></div>
+            </section>
+            <section class="ui-card" data-ui-collapsible>
+              <button class="ui-card__head" type="button" data-ui-toggle><span class="ui-card__title" role="heading" aria-level="3">Is BrowseGPT free?</span><svg class="ui-chevron"><use href="#i-chevron"/></svg></button>
+              <div class="ui-collapse"><div><div class="ui-card__body"><p class="ui-message">Yes. BrowseGPT is free and open source. If you run the server yourself, you pay only for API usage with your own Anthropic or OpenAI API key.</p></div></div></div>
+            </section>
+            <section class="ui-card" data-ui-collapsible>
+              <button class="ui-card__head" type="button" data-ui-toggle><span class="ui-card__title" role="heading" aria-level="3">How is BrowseGPT different from Selenium, Playwright, or Puppeteer?</span><svg class="ui-chevron"><use href="#i-chevron"/></svg></button>
+              <div class="ui-collapse"><div><div class="ui-card__body"><p class="ui-message">Those are scripting frameworks where you write code with selectors for every step. BrowseGPT needs no code: you describe the outcome and the AI decides which elements to interact with, inside your normal Chrome browser.</p></div></div></div>
+            </section>
+            <section class="ui-card" data-ui-collapsible>
+              <button class="ui-card__head" type="button" data-ui-toggle><span class="ui-card__title" role="heading" aria-level="3">Is BrowseGPT safe to use?</span><svg class="ui-chevron"><use href="#i-chevron"/></svg></button>
+              <div class="ui-collapse"><div><div class="ui-card__body"><p class="ui-message">⚠️ BrowseGPT is experimental. It can click the wrong thing, get stuck in a loop, or navigate to a URL that 404s, and page content is sent to an AI model. Don't use it on pages with private information, or where taking the wrong action could cause a serious problem, such as banking or checkout pages.</p></div></div></div>
+            </section>
+          </div>
 
-        <h3>Is BrowseGPT safe to use?</h3>
-        <p>⚠️ BrowseGPT is experimental. It can click the wrong thing, get stuck in a loop, or navigate to a URL that 404s, and page content is sent to an AI model. Don't use it on pages with private information, or where taking the wrong action could cause a serious problem, such as banking or checkout pages.</p>
+          <div class="site-final">
+            <h2>Let the browser do the clicking</h2>
+            <p>Install BrowseGPT, open any site, and describe what you want done.</p>
+            <a class="ui-btn ui-btn--lg" href="https://chrome.google.com/webstore/detail/browsegpt/gpcljmgannpkbohdomdibbbngpphkemd" target="_blank" rel="noopener"><img src="/Chrome.png" width="20" height="20" alt="">Get the Chrome extension</a>
+          </div>
+
+          <footer class="site-foot">
+            <span>BrowseGPT · Free and open source</span>
+            <a href="https://github.com/danielpquinn/browsegpt">GitHub</a>
+            <a href="https://chrome.google.com/webstore/detail/browsegpt/gpcljmgannpkbohdomdibbbngpphkemd">Chrome Web Store</a>
+            <a href="/llms.txt">llms.txt</a>
+          </footer>
+        </div>
       </section>
     </main>
+
+    <script src="/components/ui.js"></script>
   </body>
 </html>

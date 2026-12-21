@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BrowseGPT UI</title>
+    <link rel="stylesheet" href="ui.css" />
+    <style>
+      /* Showcase-only styles (sc-*). Nothing here ships with the library. */
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+
+      .sc-top {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 56px;
+        padding: 0 24px;
+        background: color-mix(in oklab, var(--ui-paper) 82%, transparent);
+        -webkit-backdrop-filter: blur(14px) saturate(1.4);
+        backdrop-filter: blur(14px) saturate(1.4);
+        box-shadow: 0 1px 0 var(--ui-rule);
+      }
+
+      .sc-mark {
+        display: block;
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+      }
+
+      .sc-wordmark {
+        font-weight: 600;
+        letter-spacing: -0.015em;
+      }
+
+      .sc-wordmark span {
+        margin-left: 6px;
+        font-weight: 400;
+        color: var(--ui-ink-3);
+      }
+
+      .sc-seg {
+        display: flex;
+        gap: 2px;
+        margin-left: auto;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--ui-fill);
+        box-shadow: inset 0 0 0 1px var(--ui-rule);
+      }
+
+      .sc-seg button {
+        height: 26px;
+        padding: 0 11px;
+        border: 0;
+        border-radius: 999px;
+        background: none;
+        color: var(--ui-ink-2);
+        font: 500 12px/1 var(--ui-font);
+        cursor: pointer;
+        transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+      }
+
+      .sc-seg button[aria-pressed="true"] {
+        background: var(--ui-surface);
+        color: var(--ui-ink);
+        box-shadow: var(--ui-ring), var(--ui-shadow-sm);
+      }
+
+      .sc-shell {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 56px;
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 0 24px 120px;
+      }
+
+      .sc-nav {
+        position: sticky;
+        top: 56px;
+        align-self: start;
+        padding-top: 48px;
+      }
+
+      .sc-nav ol {
+        display: grid;
+        gap: 1px;
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: sc;
+      }
+
+      .sc-nav a {
+        display: grid;
+        grid-template-columns: 24px 1fr;
+        padding: 6px 10px;
+        border-radius: 8px;
+        color: var(--ui-ink-3);
+        font-size: 13.5px;
+        text-decoration: none;
+        transition: color 0.35s, background-color 0.15s;
+        counter-increment: sc;
+      }
+
+      .sc-nav a::before {
+        content: counter(sc, decimal-leading-zero);
+        font: 11px/1.9 var(--ui-mono);
+        opacity: 0.7;
+      }
+
+      .sc-nav a:hover,
+      .sc-nav a[aria-current="true"] {
+        color: var(--ui-ink);
+      }
+
+      .sc-nav a[aria-current="true"] {
+        background: var(--ui-fill);
+      }
+
+      .sc-hero {
+        padding: 72px 0 40px;
+      }
+
+      .sc-hero h1 {
+        max-width: 18em;
+        margin: 14px 0 14px;
+        font-size: clamp(28px, 3.4vw, 42px);
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .sc-hero h1 em {
+        font-style: normal;
+        color: var(--ui-brand-text);
+      }
+
+      .sc-hero p {
+        max-width: 36em;
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--ui-ink-2);
+        text-wrap: pretty;
+      }
+
+      .sc-hero .sc-files {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 20px;
+      }
+
+      .sc-section {
+        padding: 48px 0 8px;
+        scroll-margin-top: 56px;
+        border-top: 1px solid var(--ui-rule);
+      }
+
+      .sc-section > header {
+        display: grid;
+        gap: 6px;
+        margin-bottom: 22px;
+      }
+
+      .sc-section h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 400;
+        letter-spacing: -0.02em;
+      }
+
+      .sc-section > header p {
+        max-width: 40em;
+        margin: 0;
+        color: var(--ui-ink-2);
+        text-wrap: pretty;
+      }
+
+      .sc-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+      }
+
+      .sc-stage {
+        position: relative;
+        display: grid;
+        align-content: start;
+        gap: 14px;
+        padding: 22px;
+        border-radius: var(--ui-radius-lg);
+        background:
+          radial-gradient(circle at 1px 1px, var(--ui-rule) 1px, transparent 0) 0 0 / 16px 16px,
+          var(--ui-paper);
+        box-shadow: inset 0 0 0 1px var(--ui-rule);
+      }
+
+      .sc-stage--plain {
+        background: var(--ui-paper);
+      }
+
+      .sc-stage > .ui-caption {
+        margin-bottom: -4px;
+      }
+
+      .sc-usage {
+        margin-top: 16px;
+      }
+
+      /* Foundations */
+      .sc-swatches {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+        gap: 10px;
+      }
+
+      .sc-swatch {
+        overflow: hidden;
+        border-radius: var(--ui-radius);
+        background: var(--ui-surface);
+        box-shadow: var(--ui-ring), var(--ui-shadow-sm);
+      }
+
+      .sc-swatch i {
+        display: block;
+        height: 54px;
+        box-shadow: inset 0 -1px 0 var(--ui-rule);
+      }
+
+      .sc-swatch div {
+        display: grid;
+        gap: 2px;
+        padding: 8px 10px 9px;
+        font-size: 12px;
+      }
+
+      .sc-swatch code {
+        font: 11px var(--ui-mono);
+        color: var(--ui-ink-3);
+      }
+
+      .sc-type {
+        display: grid;
+        gap: 10px;
+      }
+
+      .sc-type > div {
+        display: grid;
+        grid-template-columns: 90px 1fr;
+        align-items: baseline;
+      }
+
+      .sc-type code {
+        font: 11px var(--ui-mono);
+        color: var(--ui-ink-3);
+      }
+
+      .sc-elev {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      .sc-elev > div {
+        display: grid;
+        place-items: center;
+        height: 72px;
+        border-radius: var(--ui-radius);
+        background: var(--ui-surface);
+        font: 11px var(--ui-mono);
+        color: var(--ui-ink-3);
+      }
+
+      /* Agent panel demo */
+      .sc-demo {
+        display: grid;
+        grid-template-columns: 400px minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+
+      .sc-panel {
+        overflow: hidden;
+        border-radius: 16px;
+        background: var(--ui-paper);
+        box-shadow: var(--ui-ring-strong), var(--ui-shadow-lg);
+      }
+
+      .sc-panel__bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 14px;
+        background: var(--ui-surface);
+        box-shadow: 0 1px 0 var(--ui-rule);
+        font-weight: 600;
+        letter-spacing: -0.015em;
+      }
+
+
+      .sc-panel__body {
+        display: grid;
+        gap: 12px;
+        min-height: 560px;
+        align-content: start;
+        padding: 14px;
+      }
+
+      .sc-turns {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 11.5px;
+        color: var(--ui-ink-3);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sc-turns .ui-meter {
+        flex: 1;
+      }
+
+      .sc-feed {
+        display: grid;
+        gap: 8px;
+      }
+
+      .sc-empty {
+        display: grid;
+        gap: 6px;
+        justify-items: center;
+        padding: 36px 20px;
+        text-align: center;
+        color: var(--ui-ink-3);
+        font-size: 13px;
+      }
+
+      .sc-empty svg {
+        width: 22px;
+        height: 22px;
+        opacity: 0.7;
+      }
+
+      .sc-notes {
+        display: grid;
+        gap: 14px;
+        color: var(--ui-ink-2);
+      }
+
+      .sc-notes h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--ui-ink);
+      }
+
+      .sc-notes p {
+        margin: 0;
+        text-wrap: pretty;
+      }
+
+      .sc-notes ul {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      @media (max-width: 960px) {
+        .sc-shell {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+          padding: 0 16px 80px;
+        }
+
+        .sc-nav {
+          display: none;
+        }
+
+        .sc-top {
+          padding: 0 16px;
+        }
+
+        .sc-demo {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .sc-panel {
+          max-width: 420px;
+        }
+
+        .sc-hero {
+          padding-top: 44px;
+        }
+      }
+    </style>
+  </head>
+  <body class="ui-root">
+    <!-- Icon sprite -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-chevron" viewBox="0 0 16 16"><path d="m4.5 6.25 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-x" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7m0-7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-pause" viewBox="0 0 16 16"><path d="M6 4.5v7m4-7v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.8v8.4a.5.5 0 0 0 .77.42l6.4-4.2a.5.5 0 0 0 0-.84l-6.4-4.2A.5.5 0 0 0 5 3.8Z" fill="currentColor"/></symbol>
+        <symbol id="i-stop" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor"/></symbol>
+        <symbol id="i-arrow-up" viewBox="0 0 16 16"><path d="M8 13V3.5M3.75 7.5 8 3.25l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-step" viewBox="0 0 16 16"><path d="M3.5 3.8v8.4a.5.5 0 0 0 .77.42l5.4-4.2a.5.5 0 0 0 0-.84l-5.4-4.2a.5.5 0 0 0-.77.42ZM12 3.5v9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.75" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 5.5V4.25A1.25 1.25 0 0 0 9.25 3h-5A1.25 1.25 0 0 0 3 4.25v5a1.25 1.25 0 0 0 1.25 1.25H5.5" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+        <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.25V11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5.1" r=".9" fill="currentColor"/></symbol>
+        <symbol id="i-cursor" viewBox="0 0 16 16"><path d="M3.5 2.75 12.75 7.5l-4 1.25-1.25 4Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+      </defs>
+    </svg>
+
+    <header class="sc-top">
+      <img class="sc-mark" src="../icon128.png" alt="" />
+      <span class="sc-wordmark">BrowseGPT <span>UI</span></span>
+      <div class="sc-seg" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="auto">Auto</button>
+        <button type="button" data-theme-set="light">Light</button>
+        <button type="button" data-theme-set="dark">Dark</button>
+      </div>
+    </header>
+
+    <div class="sc-shell">
+      <nav class="sc-nav" aria-label="Components">
+        <span class="ui-caption">Library</span>
+        <ol>
+          <li><a href="#foundations">Foundations</a></li>
+          <li><a href="#button">Button</a></li>
+          <li><a href="#input">Input</a></li>
+          <li><a href="#skeleton">Skeleton</a></li>
+          <li><a href="#code">Code</a></li>
+          <li><a href="#badge">Badge &amp; status</a></li>
+          <li><a href="#card">Collapsible card</a></li>
+          <li><a href="#notice">Notice &amp; meter</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#panel">Agent panel</a></li>
+        </ol>
+      </nav>
+
+      <main>
+        <section class="sc-hero">
+          <span class="ui-caption">Components · v0.1</span>
+          <h1>A small, quiet kit for an agent that <em>does the clicking</em> for you.</h1>
+          <p>
+            One stylesheet, one script, no build step. Hairline rings instead of borders, soft layered shadows, and
+            BrowseGPT navy wherever the agent is acting.
+          </p>
+          <div class="sc-files">
+            <code class="ui-code-inline">ui.css</code>
+            <code class="ui-code-inline">ui.js</code>
+            <code class="ui-code-inline">index.html</code>
+          </div>
+        </section>
+
+        <!-- 01 Foundations -->
+        <section class="sc-section" id="foundations">
+          <header>
+            <span class="ui-caption">01</span>
+            <h2>Foundations</h2>
+            <p>
+              Neutrals are tinted toward the brand navy so greys never read as flat. Every token is a CSS variable on
+              <code class="ui-code-inline">:root</code> and flips for dark mode.
+            </p>
+          </header>
+          <div class="sc-swatches" id="swatches"></div>
+          <div class="sc-grid" style="margin-top: 16px">
+            <div class="sc-stage sc-stage--plain">
+              <span class="ui-caption">Type</span>
+              <div class="sc-type">
+                <div><code>xl · 20</code><span style="font-size: 20px; letter-spacing: -0.02em">Find a flight to Lisbon</span></div>
+                <div><code>lg · 16</code><span style="font-size: 16px">Find a flight to Lisbon</span></div>
+                <div><code>md · 14</code><span>Find a flight to Lisbon</span></div>
+                <div><code>sm · 12.5</code><span style="font-size: 12.5px; color: var(--ui-ink-2)">Find a flight to Lisbon</span></div>
+                <div><code>mono · 12</code><span style="font: 12px var(--ui-mono)">18 button Search</span></div>
+                <div><code>caption</code><span class="ui-caption">Turn 3 of 10</span></div>
+              </div>
+            </div>
+            <div class="sc-stage sc-stage--plain">
+              <span class="ui-caption">Elevation</span>
+              <div class="sc-elev">
+                <div style="box-shadow: var(--ui-ring)">ring</div>
+                <div style="box-shadow: var(--ui-ring), var(--ui-shadow)">shadow</div>
+                <div style="box-shadow: var(--ui-ring), var(--ui-shadow-lg)">shadow-lg</div>
+              </div>
+              <span class="ui-caption">Radius</span>
+              <div class="sc-elev">
+                <div style="box-shadow: var(--ui-ring); border-radius: var(--ui-radius-sm)">6</div>
+                <div style="box-shadow: var(--ui-ring); border-radius: var(--ui-radius)">10</div>
+                <div style="box-shadow: var(--ui-ring); border-radius: var(--ui-radius-lg)">14</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 Button -->
+        <section class="sc-section" id="button">
+          <header>
+            <span class="ui-caption">02</span>
+            <h2>Button</h2>
+            <p>
+              Pill-shaped, with a loading state that swaps the label for a spinner without changing the button's width.
+              Click any button in the last row to see it.
+            </p>
+          </header>
+          <div class="sc-grid">
+            <div class="sc-stage">
+              <span class="ui-caption">Variants</span>
+              <div class="ui-btn-row">
+                <button class="ui-btn" type="button">Run</button>
+                <button class="ui-btn ui-btn--secondary" type="button">Step</button>
+                <button class="ui-btn ui-btn--soft" type="button">Continue</button>
+                <button class="ui-btn ui-btn--ghost" type="button">Clear</button>
+                <button class="ui-btn ui-btn--danger" type="button">Stop</button>
+              </div>
+              <span class="ui-caption">Sizes &amp; icons</span>
+              <div class="ui-btn-row">
+                <button class="ui-btn ui-btn--sm" type="button">Small</button>
+                <button class="ui-btn" type="button"><svg><use href="#i-play" /></svg>Run task</button>
+                <button class="ui-btn ui-btn--lg" type="button">Large</button>
+                <button class="ui-btn ui-btn--icon" type="button" aria-label="Send"><svg><use href="#i-arrow-up" /></svg></button>
+                <button class="ui-btn ui-btn--secondary ui-btn--icon" type="button" aria-label="Step"><svg><use href="#i-step" /></svg></button>
+              </div>
+            </div>
+            <div class="sc-stage">
+              <span class="ui-caption">Disabled</span>
+              <div class="ui-btn-row">
+                <button class="ui-btn" type="button" disabled>Run</button>
+                <button class="ui-btn ui-btn--secondary" type="button" disabled>Step</button>
+                <button class="ui-btn ui-btn--soft" type="button" disabled>Continue</button>
+              </div>
+              <span class="ui-caption">Loading — click to toggle</span>
+              <div class="ui-btn-row" id="loading-demo">
+                <button class="ui-btn" type="button" aria-busy="true"><span class="ui-btn__label">Running</span><span class="ui-spinner" aria-hidden="true"></span></button>
+                <button class="ui-btn ui-btn--secondary" type="button"><span class="ui-btn__label"><svg><use href="#i-step" /></svg>Step</span><span class="ui-spinner" aria-hidden="true"></span></button>
+                <button class="ui-btn ui-btn--soft" type="button"><span class="ui-btn__label">Continue</span><span class="ui-spinner" aria-hidden="true"></span></button>
+                <button class="ui-btn ui-btn--icon" type="button" aria-label="Send"><span class="ui-btn__label"><svg><use href="#i-arrow-up" /></svg></span><span class="ui-spinner" aria-hidden="true"></span></button>
+              </div>
+            </div>
+          </div>
+          <div class="ui-code sc-usage">
+            <div class="ui-code__head">
+              <span class="ui-code__title">Usage</span>
+              <button class="ui-btn ui-btn--ghost" type="button" data-ui-copy>Copy</button>
+            </div>
+            <pre><code>&lt;button class="ui-btn"&gt;
+  &lt;span class="ui-btn__label"&gt;Run&lt;/span&gt;
+  &lt;span class="ui-spinner" aria-hidden="true"&gt;&lt;/span&gt;
+&lt;/button&gt;
+
+UI.button.setLoading(button, true);   <span class="tok-dim">// sets aria-busy</span></code></pre>
+          </div>
+        </section>
+
+        <!-- 03 Input -->
+        <section class="sc-section" id="input">
+          <header>
+            <span class="ui-caption">03</span>
+            <h2>Input</h2>
+            <p>
+              Fields sit on a hairline ring that strengthens on hover and becomes a soft brand halo on focus. The composer
+              is a textarea that owns its action bar and grows with its content.
+            </p>
+          </header>
+          <div class="sc-grid">
+            <div class="sc-stage">
+              <div class="ui-field">
+                <label class="ui-label" for="f1">Start URL</label>
+                <input class="ui-input" id="f1" placeholder="https://example.com" />
+                <span class="ui-hint">The agent starts on this page.</span>
+              </div>
+              <div class="ui-field" data-invalid>
+                <label class="ui-label" for="f2">Turn budget</label>
+                <input class="ui-input" id="f2" value="0" />
+                <span class="ui-hint">Enter a number from 1 to 50.</span>
+              </div>
+              <div class="ui-field">
+                <label class="ui-label" for="f3">Selector</label>
+                <input class="ui-input ui-input--mono" id="f3" value="#18 button" />
+              </div>
+              <div class="ui-field">
+                <label class="ui-label" for="f4">Disabled</label>
+                <input class="ui-input" id="f4" value="Locked while running" disabled />
+              </div>
+            </div>
+            <div class="sc-stage">
+              <span class="ui-caption">Composer</span>
+              <div class="ui-composer">
+                <label class="ui-sr-only" for="c1">What should BrowseGPT do?</label>
+                <textarea id="c1" rows="2" data-ui-autogrow placeholder="What should BrowseGPT do?"></textarea>
+                <div class="ui-composer__bar">
+                  <span class="ui-composer__meta"><span class="ui-kbd">↵</span> to run · <span class="ui-kbd">⇧</span><span class="ui-kbd">↵</span> new line</span>
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm" type="button">Step</button>
+                  <button class="ui-btn ui-btn--sm" type="button">Run</button>
+                </div>
+              </div>
+              <span class="ui-caption">Composer · disabled while running</span>
+              <div class="ui-composer" data-disabled>
+                <textarea rows="2" disabled>Find the cheapest nonstop flight to Lisbon next Friday.</textarea>
+                <div class="ui-composer__bar">
+                  <span class="ui-composer__meta">Turn 3 of 10</span>
+                  <button class="ui-btn ui-btn--danger ui-btn--sm" type="button"><svg><use href="#i-stop" /></svg>Stop</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 Skeleton -->
+        <section class="sc-section" id="skeleton">
+          <header>
+            <span class="ui-caption">04</span>
+            <h2>Skeleton</h2>
+            <p>
+              Placeholder shapes with a single shimmer that sweeps down a group, staggered line by line. Use it under the
+              input while the model is thinking.
+            </p>
+          </header>
+          <div class="sc-grid">
+            <div class="sc-stage">
+              <span class="ui-caption">Text</span>
+              <div class="ui-skeleton-group" aria-busy="true" aria-label="Loading">
+                <span class="ui-skeleton ui-skeleton--text"></span>
+                <span class="ui-skeleton ui-skeleton--text"></span>
+                <span class="ui-skeleton ui-skeleton--text"></span>
+                <span class="ui-skeleton ui-skeleton--text"></span>
+              </div>
+            </div>
+            <div class="sc-stage">
+              <span class="ui-caption">In a card</span>
+              <div class="ui-card">
+                <div class="ui-card__head">
+                  <span class="ui-skeleton ui-skeleton--circle" style="width: 18px; height: 18px"></span>
+                  <span class="ui-skeleton ui-skeleton--title"></span>
+                </div>
+                <div class="ui-card__body ui-skeleton-group" aria-busy="true" aria-label="Loading">
+                  <span class="ui-skeleton ui-skeleton--text"></span>
+                  <span class="ui-skeleton ui-skeleton--text"></span>
+                  <span class="ui-skeleton ui-skeleton--block" style="height: 30px; margin-top: 6px"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05 Code -->
+        <section class="sc-section" id="code">
+          <header>
+            <span class="ui-caption">05</span>
+            <h2>Code</h2>
+            <p>
+              A mono pane for anything machine-shaped: the simplified DOM, prompts, raw responses. Optional header, line
+              numbers, highlighted lines, wrap and a scroll fade. The inverted variant reads as output on any surface.
+            </p>
+          </header>
+          <div class="sc-grid">
+            <div class="ui-code ui-code--numbered ui-code--fade" style="--ui-code-max-height: 260px">
+              <div class="ui-code__head">
+                <span class="ui-code__title">Page snapshot</span>
+                <span class="ui-code__meta">62 nodes</span>
+                <button class="ui-btn ui-btn--ghost" type="button" data-ui-copy><svg><use href="#i-copy" /></svg>Copy</button>
+              </div>
+              <pre><code id="dom-light"></code></pre>
+            </div>
+            <div class="ui-code ui-code--inverted ui-code--wrap">
+              <div class="ui-code__head">
+                <span class="ui-code__title">Model response</span>
+                <span class="ui-code__meta">412 ms</span>
+              </div>
+              <pre><code>{
+  <span class="tok-attr">"action"</span>: <span class="tok-string">"CLICK"</span>,
+  <span class="tok-attr">"id"</span>: <span class="tok-num">18</span>,
+  <span class="tok-attr">"step"</span>: <span class="tok-string">"Search for flights"</span>,
+  <span class="tok-attr">"reason"</span>: <span class="tok-string">"The destination is filled in; submitting the form shows results."</span>
+}</code></pre>
+            </div>
+          </div>
+          <div class="sc-stage sc-stage--plain" style="margin-top: 16px">
+            <p class="ui-message">
+              Inline: the agent typed into <code class="ui-code-inline">#14 input</code> then pressed
+              <span class="ui-kbd">↵</span>. Tokens: <code class="ui-code-inline"><span class="tok-num">12</span> <span class="tok-tag">button</span> <span class="tok-soft">Search</span></code>
+              <code class="ui-code-inline"><span class="tok-attr">"key"</span>: <span class="tok-string">"value"</span></code>
+            </p>
+          </div>
+        </section>
+
+        <!-- 06 Badge -->
+        <section class="sc-section" id="badge">
+          <header>
+            <span class="ui-caption">06</span>
+            <h2>Badge &amp; status</h2>
+            <p>Small labels for actions and outcomes, and an 18px status glyph that every row and card header shares.</p>
+          </header>
+          <div class="sc-grid">
+            <div class="sc-stage">
+              <span class="ui-caption">Badges</span>
+              <div class="ui-btn-row">
+                <span class="ui-badge">Idle</span>
+                <span class="ui-badge ui-badge--brand"><i class="ui-badge__dot"></i>Running</span>
+                <span class="ui-badge ui-badge--success">Done</span>
+                <span class="ui-badge ui-badge--warning">Paused</span>
+                <span class="ui-badge ui-badge--danger">Failed</span>
+                <span class="ui-badge ui-badge--mono">click</span>
+              </div>
+            </div>
+            <div class="sc-stage">
+              <span class="ui-caption">Status</span>
+              <div class="ui-btn-row" style="gap: 18px">
+                <span class="ui-btn-row" style="gap: 6px"><span class="ui-status" data-state="idle"></span><span class="ui-hint">idle</span></span>
+                <span class="ui-btn-row" style="gap: 6px"><span class="ui-status" data-state="running"></span><span class="ui-hint">running</span></span>
+                <span class="ui-btn-row" style="gap: 6px"><span class="ui-status" data-state="done"><svg><use href="#i-check" /></svg></span><span class="ui-hint">done</span></span>
+                <span class="ui-btn-row" style="gap: 6px"><span class="ui-status" data-state="paused"><svg><use href="#i-pause" /></svg></span><span class="ui-hint">paused</span></span>
+                <span class="ui-btn-row" style="gap: 6px"><span class="ui-status" data-state="error"><svg><use href="#i-x" /></svg></span><span class="ui-hint">error</span></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 07 Card -->
+        <section class="sc-section" id="card">
+          <header>
+            <span class="ui-caption">07</span>
+            <h2>Collapsible card</h2>
+            <p>
+              Groups one turn of agent work: the model's text plus the tool calls it made. The header is one button; the
+              body animates open on grid rows, so no height measuring. A running card gets a travelling hairline.
+            </p>
+          </header>
+          <div class="sc-grid">
+            <div class="sc-stage" style="gap: 8px">
+              <section class="ui-card" data-ui-collapsible>
+                <button class="ui-card__head" type="button" data-ui-toggle>
+                  <span class="ui-status" data-state="done"><svg><use href="#i-check" /></svg></span>
+                  <span class="ui-card__title">Open the search page</span>
+                  <span class="ui-card__meta">2 calls · 1.8s</span>
+                  <svg class="ui-chevron"><use href="#i-chevron" /></svg>
+                </button>
+                <div class="ui-collapse"><div><div class="ui-card__body">
+                  <p class="ui-message">The page has a flight search form. I'll fill in the destination first.</p>
+                </div></div></div>
+              </section>
+
+              <section class="ui-card" data-ui-collapsible data-open data-state="running">
+                <button class="ui-card__head" type="button" data-ui-toggle>
+                  <span class="ui-status" data-state="running"></span>
+                  <span class="ui-card__title">Sort results by price</span>
+                  <span class="ui-card__meta">Turn 2</span>
+                  <svg class="ui-chevron"><use href="#i-chevron" /></svg>
+                </button>
+                <div class="ui-collapse"><div><div class="ui-card__body">
+                  <ol class="ui-steps">
+                    <li class="ui-step">
+                      <span class="ui-status" data-state="done"><svg><use href="#i-check" /></svg></span>
+                      <div class="ui-step__body">
+                        <p class="ui-message">24 results are showing. Sorting by price will put the cheapest first.</p>
+                      </div>
+                    </li>
+                    <li class="ui-step">
+                      <span class="ui-status" data-state="done"><svg><use href="#i-check" /></svg></span>
+                      <div class="ui-step__body">
+                        <div class="ui-tool" data-state="done">
+                          <span class="ui-tool__name">click</span>
+                          <span class="ui-tool__args">#42 button "Sort: Price"</span>
+                          <span class="ui-tool__result">ok</span>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="ui-step">
+                      <span class="ui-status" data-state="running"></span>
+                      <div class="ui-step__body">
+                        <div class="ui-tool">
+                          <span class="ui-tool__name">read</span>
+                          <span class="ui-tool__args">#50 ul (24 items)</span>
+                          <span class="ui-tool__result">…</span>
+                        </div>
+                      </div>
+                    </li>
+                  </ol>
+                </div></div></div>
+              </section>
+
+              <section class="ui-card" data-ui-collapsible>
+                <button class="ui-card__head" type="button" data-ui-toggle>
+                  <span class="ui-status" data-state="error"><svg><use href="#i-x" /></svg></span>
+                  <span class="ui-card__title">Apply the "Nonstop" filter</span>
+                  <span class="ui-card__meta">1 call · 0.6s</span>
+                  <svg class="ui-chevron"><use href="#i-chevron" /></svg>
+                </button>
+                <div class="ui-collapse"><div><div class="ui-card__body">
+                  <div class="ui-tool" data-state="error">
+                    <span class="ui-tool__name">click</span>
+                    <span class="ui-tool__args">#61 input[type=checkbox] "Nonstop"</span>
+                    <span class="ui-tool__result">not found</span>
+                  </div>
+                </div></div></div>
+              </section>
+            </div>
+            <div class="ui-code">
+              <div class="ui-code__head">
+                <span class="ui-code__title">Markup</span>
+                <button class="ui-btn ui-btn--ghost" type="button" data-ui-copy>Copy</button>
+              </div>
+              <pre><code>&lt;section class="ui-card" data-ui-collapsible data-open&gt;
+  &lt;button class="ui-card__head" data-ui-toggle&gt;
+    &lt;span class="ui-status" data-state="running"&gt;&lt;/span&gt;
+    &lt;span class="ui-card__title"&gt;Turn title&lt;/span&gt;
+    &lt;span class="ui-card__meta"&gt;2 calls&lt;/span&gt;
+    &lt;svg class="ui-chevron"&gt;…&lt;/svg&gt;
+  &lt;/button&gt;
+  &lt;div class="ui-collapse"&gt;&lt;div&gt;
+    &lt;div class="ui-card__body"&gt;
+      &lt;p class="ui-message"&gt;…&lt;/p&gt;
+      &lt;div class="ui-tool"&gt;
+        &lt;span class="ui-tool__name"&gt;click&lt;/span&gt;
+        &lt;span class="ui-tool__args"&gt;#18 button&lt;/span&gt;
+        &lt;span class="ui-tool__result"&gt;ok&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+<span class="tok-dim">// UI.collapsible.set(card, true | false)</span>
+<span class="tok-dim">// card.addEventListener("ui:toggle", e =&gt; e.detail.open)</span></code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 08 Notice -->
+        <section class="sc-section" id="notice">
+          <header>
+            <span class="ui-caption">08</span>
+            <h2>Notice &amp; meter</h2>
+            <p>
+              Notices carry an outcome and, when needed, the next action. The segmented meter shows a budget being spent,
+              such as turns used out of ten.
+            </p>
+          </header>
+          <div class="sc-grid">
+            <div class="sc-stage" style="gap: 10px">
+              <div class="ui-notice ui-notice--warning" role="status">
+                <svg><use href="#i-pause" /></svg>
+                <div class="ui-notice__body">
+                  <span class="ui-notice__title">Paused after 10 turns</span>
+                  The task isn't finished yet. Continue for up to 10 more turns?
+                  <div class="ui-notice__actions">
+                    <button class="ui-btn ui-btn--sm" type="button">Continue</button>
+                    <button class="ui-btn ui-btn--ghost ui-btn--sm" type="button">Stop here</button>
+                  </div>
+                </div>
+              </div>
+              <div class="ui-notice ui-notice--success" role="status">
+                <svg><use href="#i-check" /></svg>
+                <div class="ui-notice__body"><span class="ui-notice__title">Done</span>Found a nonstop TAP flight for $412.</div>
+              </div>
+              <div class="ui-notice ui-notice--danger" role="alert">
+                <svg><use href="#i-x" /></svg>
+                <div class="ui-notice__body"><span class="ui-notice__title">Can't run here</span>Chrome blocks extensions on chrome:// pages.</div>
+              </div>
+              <div class="ui-notice" role="status">
+                <svg><use href="#i-info" /></svg>
+                <div class="ui-notice__body">Step runs a single turn so you can watch each action.</div>
+              </div>
+            </div>
+            <div class="sc-stage">
+              <span class="ui-caption">Meter · 3 of 10</span>
+              <div class="ui-meter" style="--n: 10"><i data-on></i><i data-on></i><i data-on="current"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <span class="ui-caption">Meter · 9 of 10</span>
+              <div class="ui-meter" style="--n: 10"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on="warn"></i><i></i></div>
+              <span class="ui-caption">Meter · 5 steps</span>
+              <div class="ui-meter" style="--n: 5; height: 6px"><i data-on></i><i data-on></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 09 Menu -->
+        <section class="sc-section" id="menu">
+          <header>
+            <span class="ui-caption">09</span>
+            <h2>Menu</h2>
+            <p>
+              A dropdown for picking from a short list, like example tasks. Arrow keys move, Esc closes, and clicking
+              outside dismisses it. Choosing an item fires <code class="ui-code-inline">ui:select</code> with its value.
+            </p>
+          </header>
+          <div class="sc-grid">
+            <div class="sc-stage" style="min-height: 340px">
+              <span class="ui-caption">Grouped, with hints</span>
+              <div class="ui-btn-row">
+                <div class="ui-menu" data-ui-menu id="menu-demo">
+                  <button class="ui-btn ui-btn--secondary" type="button" data-ui-menu-trigger>Examples<svg class="ui-menu__caret"><use href="#i-chevron" /></svg></button>
+                  <div class="ui-menu__list">
+                    <span class="ui-menu__label">Travel</span>
+                    <button class="ui-menu__item" data-value="On airbnb.com, find a waterfront place to stay outside Detroit in May for under $300 a night.">Waterfront stay near Detroit<span class="ui-menu__hint">Airbnb</span></button>
+                    <button class="ui-menu__item" data-value="On google.com/travel/flights, find the cheapest nonstop flight from Boston to Lisbon next month.">Cheapest nonstop flight to Lisbon<span class="ui-menu__hint">Google Flights</span></button>
+                    <span class="ui-menu__sep"></span>
+                    <span class="ui-menu__label">Research</span>
+                    <button class="ui-menu__item" data-value="On wikipedia.org, look up the Mackinac Bridge and summarize when and why it was built.">History of the Mackinac Bridge<span class="ui-menu__hint">Wikipedia</span></button>
+                    <button class="ui-menu__item" disabled>Coming soon<span class="ui-menu__hint">Disabled item</span></button>
+                  </div>
+                </div>
+                <div class="ui-menu ui-menu--end" data-ui-menu>
+                  <button class="ui-btn ui-btn--ghost" type="button" data-ui-menu-trigger>Plain<svg class="ui-menu__caret"><use href="#i-chevron" /></svg></button>
+                  <div class="ui-menu__list">
+                    <button class="ui-menu__item">Copy snapshot</button>
+                    <button class="ui-menu__item">Export turns</button>
+                    <span class="ui-menu__sep"></span>
+                    <button class="ui-menu__item">Clear</button>
+                  </div>
+                </div>
+              </div>
+              <p class="ui-hint" id="menu-out">Pick an item to see its value.</p>
+            </div>
+            <div class="ui-code">
+              <div class="ui-code__head">
+                <span class="ui-code__title">Markup</span>
+                <button class="ui-btn ui-btn--ghost" type="button" data-ui-copy>Copy</button>
+              </div>
+              <pre><code>&lt;div class="ui-menu" data-ui-menu&gt;
+  &lt;button class="ui-btn" data-ui-menu-trigger&gt;
+    Examples &lt;svg class="ui-menu__caret"&gt;…&lt;/svg&gt;
+  &lt;/button&gt;
+  &lt;div class="ui-menu__list"&gt;
+    &lt;span class="ui-menu__label"&gt;Travel&lt;/span&gt;
+    &lt;button class="ui-menu__item" data-value="…"&gt;
+      Title &lt;span class="ui-menu__hint"&gt;Hint&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+<span class="tok-dim">// .ui-menu--end aligns right, .ui-menu--up opens upward</span>
+<span class="tok-dim">// menu.addEventListener("ui:select", e =&gt; e.detail.value)</span></code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10 Panel -->
+        <section class="sc-section" id="panel">
+          <header>
+            <span class="ui-caption">10</span>
+            <h2>Agent panel</h2>
+            <p>
+              The components together, at extension width, running a scripted task. Nothing here talks to a model; it
+              replays a fixed sequence so we can tune timing and states.
+            </p>
+          </header>
+          <div class="sc-demo">
+            <div class="sc-panel ui-root">
+              <div class="sc-panel__bar">
+                <img class="sc-mark" src="../icon128.png" alt="" />
+                BrowseGPT
+                <button class="ui-btn ui-btn--ghost ui-btn--sm" type="button" id="demo-clear" style="margin-left: auto" hidden>Clear</button>
+              </div>
+              <div class="sc-panel__body">
+                <div class="ui-composer" id="demo-composer">
+                  <label class="ui-sr-only" for="demo-input">What should BrowseGPT do?</label>
+                  <textarea id="demo-input" rows="2" data-ui-autogrow placeholder="What should BrowseGPT do?">Find the cheapest nonstop flight to Lisbon next Friday.</textarea>
+                  <div class="ui-composer__bar">
+                    <span class="ui-composer__meta" id="demo-meta"><span class="ui-kbd">↵</span> to run</span>
+                    <button class="ui-btn ui-btn--ghost ui-btn--sm" type="button" id="demo-step">Step</button>
+                    <button class="ui-btn ui-btn--sm" type="button" id="demo-run"><span class="ui-btn__label">Run</span><span class="ui-spinner" aria-hidden="true"></span></button>
+                    <button class="ui-btn ui-btn--danger ui-btn--sm" type="button" id="demo-stop" hidden><svg><use href="#i-stop" /></svg>Stop</button>
+                  </div>
+                </div>
+                <div class="sc-turns" id="demo-turns" hidden>
+                  <span id="demo-turn-label">Turn 0 of 10</span>
+                  <div class="ui-meter" id="demo-meter" style="--n: 10"></div>
+                </div>
+                <div class="sc-feed" id="demo-feed" aria-live="polite">
+                  <div class="sc-empty" id="demo-empty">
+                    <svg><use href="#i-cursor" /></svg>
+                    Describe a task and press Run.<br />The agent works up to 10 turns, then asks before going on.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="sc-notes">
+              <h3>Try it</h3>
+              <div class="ui-btn-row">
+                <button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" data-scenario="complete"><svg><use href="#i-play" /></svg>Finishes in 3 turns</button>
+                <button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" data-scenario="limit"><svg><use href="#i-pause" /></svg>Hits the turn limit</button>
+                <button class="ui-btn ui-btn--secondary ui-btn--sm" type="button" data-scenario="error"><svg><use href="#i-x" /></svg>Fails on a turn</button>
+              </div>
+              <p>
+                The turn-limit scenario uses a budget of 2 so you don't have to wait; the real panel would use 10.
+              </p>
+              <ul>
+                <li>A skeleton holds the space under the input while the first turn is thinking.</li>
+                <li>Each turn is a collapsible card. The newest stays open; finished ones fold away with a summary in the header.</li>
+                <li>Tool calls appear one by one as rows in the card, with their own status.</li>
+                <li>The meter and composer footer show turns used; the composer locks while the agent runs.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="ui.js"></script>
+    <script>
+      /* ---- Theme toggle (showcase only) ------------------------------------ */
+      (() => {
+        const root = document.documentElement;
+        const buttons = document.querySelectorAll("[data-theme-set]");
+        const apply = (mode) => {
+          if (mode === "auto") root.removeAttribute("data-theme");
+          else root.setAttribute("data-theme", mode);
+          buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === mode)));
+          try { localStorage.setItem("ui-theme", mode); } catch {}
+        };
+        let saved = "auto";
+        try { saved = localStorage.getItem("ui-theme") || "auto"; } catch {}
+        apply(saved);
+        buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.themeSet)));
+      })();
+
+      /* ---- Nav highlight ----------------------------------------------------- */
+      (() => {
+        const links = [...document.querySelectorAll(".sc-nav a")];
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (!e.isIntersecting) return;
+              links.forEach((a) => a.setAttribute("aria-current", String(a.hash === `#${e.target.id}`)));
+            });
+          },
+          { rootMargin: "-40% 0px -55% 0px" }
+        );
+        document.querySelectorAll(".sc-section").forEach((s) => io.observe(s));
+      })();
+
+      /* ---- Swatches ---------------------------------------------------------- */
+      (() => {
+        const tokens = [
+          ["Brand", "--ui-brand"], ["Brand soft", "--ui-brand-soft"], ["Brand line", "--ui-brand-line"],
+          ["Ink", "--ui-ink"], ["Ink 2", "--ui-ink-2"], ["Ink 3", "--ui-ink-3"],
+          ["Paper", "--ui-paper"], ["Surface", "--ui-surface"], ["Sunken", "--ui-sunken"],
+          ["Success", "--ui-success"], ["Warning", "--ui-warning"], ["Danger", "--ui-danger"],
+        ];
+        const wrap = document.getElementById("swatches");
+        const render = () => {
+          const cs = getComputedStyle(document.documentElement);
+          wrap.innerHTML = tokens
+            .map(([name, v]) => `<div class="sc-swatch"><i style="background:var(${v})"></i><div>${name}<code>${cs.getPropertyValue(v).trim()}</code></div></div>`)
+            .join("");
+        };
+        render();
+        new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+      })();
+
+      /* ---- Menu demo ------------------------------------------------------- */
+      document.getElementById("menu-demo").addEventListener("ui:select", (e) => {
+        document.getElementById("menu-out").textContent = `ui:select → ${e.detail.value}`;
+      });
+
+      /* ---- Loading button demo ---------------------------------------------- */
+      document.querySelectorAll("#loading-demo .ui-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const busy = btn.getAttribute("aria-busy") === "true";
+          UI.button.setLoading(btn, !busy);
+          if (!busy) setTimeout(() => UI.button.setLoading(btn, false), 1800);
+        });
+      });
+      // The first one starts busy and is pointer-events:none; release it on a timer loop.
+      (() => {
+        const first = document.querySelector("#loading-demo .ui-btn");
+        setInterval(() => UI.button.setLoading(first, first.getAttribute("aria-busy") !== "true"), 2000);
+      })();
+
+      /* ---- Simplified DOM sample -------------------------------------------- */
+      (() => {
+        const dom = `0 header
+  1 a BrowseFlights
+  2 nav
+    3 a Flights
+    4 a Hotels
+    5 a Cars
+6 main
+  7 h1 Where to next?
+  8 form
+    9 label From
+    10 input Boston (BOS)
+    13 label To
+    14 input Lisbon (LIS)
+    15 label Depart
+    16 input Fri, Jan 8
+    17 select Economy
+    18 button Search
+  20 section
+    21 h2 Popular right now
+    22 a Lisbon from $412
+    23 a Porto from $438
+    24 a Madrid from $455
+30 footer
+  31 a Help
+  32 a Privacy`;
+        const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+        const html = dom
+          .split("\n")
+          .map((line) => {
+            const m = line.match(/^(\s*)(\d+) (\S+)(?: (.*))?$/);
+            if (!m) return `<span class="ui-line">${esc(line)}</span>`;
+            const [, pad, id, tag, text] = m;
+            const hl = id === "18" ? " ui-line--hl" : "";
+            return `<span class="ui-line${hl}">${pad}<span class="tok-num">${id}</span> <span class="tok-tag">${tag}</span>${text ? ` <span class="tok-soft">${esc(text)}</span>` : ""}</span>`;
+          })
+          .join("");
+        document.getElementById("dom-light").innerHTML = html;
+      })();
+
+      /* ---- Agent panel simulation ------------------------------------------- */
+      (() => {
+        const $ = (id) => document.getElementById(id);
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const icon = (name) => `<svg><use href="#i-${name}" /></svg>`;
+        const glyph = (state) => ({ done: icon("check"), error: icon("x"), paused: icon("pause") })[state] || "";
+
+        const TURNS = [
+          {
+            title: "Open the search page",
+            text: "The page has a flight search form. I'll fill in the destination first.",
+            calls: [["type", '#14 input "To"', '"Lisbon"'], ["type", '#16 input "Depart"', '"Fri, Jan 8"'], ["click", '#18 button "Search"', "ok"]],
+          },
+          {
+            title: "Sort results by price",
+            text: "24 results are showing. Sorting by price will put the cheapest first.",
+            calls: [["click", '#42 button "Sort: Price"', "ok"], ["read", "#50 ul (24 items)", "24 rows"]],
+            fail: { call: 0, result: "not found", text: "The sort control moved after the page re-rendered. I couldn't find element #42." },
+          },
+          {
+            title: "Pick the cheapest nonstop fare",
+            text: "The top result is <strong>TAP Air Portugal, nonstop, $412</strong> round trip.",
+            calls: [["click", '#51 a "TAP · $412"', "ok"]],
+          },
+        ];
+
+        let state = { running: false, stop: false, turn: 0, budget: 10, scenario: "complete" };
+
+        const meter = $("demo-meter");
+        const renderMeter = (activeTurn) => {
+          meter.style.setProperty("--n", state.budget);
+          meter.innerHTML = Array.from({ length: state.budget }, (_, i) => {
+            if (i < state.turn) return `<i data-on${state.budget - i <= 1 ? '="warn"' : ""}></i>`;
+            if (i === state.turn && activeTurn) return '<i data-on="current"></i>';
+            return "<i></i>";
+          }).join("");
+          $("demo-turn-label").textContent = `Turn ${Math.min(state.turn + (activeTurn ? 1 : 0), state.budget)} of ${state.budget}`;
+        };
+
+        const setRunning = (running) => {
+          state.running = running;
+          const composer = $("demo-composer");
+          composer.toggleAttribute("data-disabled", running);
+          $("demo-input").disabled = running;
+          $("demo-run").hidden = running;
+          $("demo-step").hidden = running;
+          $("demo-stop").hidden = !running;
+          $("demo-clear").hidden = running || !$("demo-feed").querySelector(".ui-card, .ui-notice");
+          $("demo-meta").innerHTML = running ? "Working…" : '<span class="ui-kbd">↵</span> to run';
+          document.querySelectorAll("[data-scenario]").forEach((b) => (b.disabled = running));
+        };
+
+        const skeleton = () => {
+          const el = document.createElement("div");
+          el.className = "ui-skeleton-group";
+          el.setAttribute("aria-busy", "true");
+          el.setAttribute("aria-label", "Thinking");
+          el.innerHTML = '<span class="ui-skeleton ui-skeleton--text"></span>'.repeat(3);
+          return el;
+        };
+
+        const makeCard = (title, n) => {
+          const card = document.createElement("section");
+          card.className = "ui-card";
+          card.setAttribute("data-ui-collapsible", "");
+          card.setAttribute("data-open", "");
+          card.dataset.state = "running";
+          card.style.animation = "ui-rise .35s var(--ui-ease) both";
+          card.innerHTML = `
+            <button class="ui-card__head" type="button" data-ui-toggle>
+              <span class="ui-status" data-state="running"></span>
+              <span class="ui-card__title">${title}</span>
+              <span class="ui-card__meta">Turn ${n}</span>
+              <svg class="ui-chevron"><use href="#i-chevron" /></svg>
+            </button>
+            <div class="ui-collapse"><div><div class="ui-card__body"><ol class="ui-steps"></ol></div></div></div>`;
+          UI.collapsible.init(card);
+          return card;
+        };
+
+        const setCardState = (card, s, meta) => {
+          card.dataset.state = s;
+          const st = card.querySelector(".ui-card__head .ui-status");
+          st.dataset.state = s;
+          st.innerHTML = glyph(s);
+          if (meta) card.querySelector(".ui-card__meta").textContent = meta;
+        };
+
+        const addStep = (list, inner, s = "running") => {
+          const li = document.createElement("li");
+          li.className = "ui-step";
+          li.innerHTML = `<span class="ui-status" data-state="${s}">${glyph(s)}</span><div class="ui-step__body">${inner}</div>`;
+          list.appendChild(li);
+          return li;
+        };
+
+        const setStep = (li, s) => {
+          const st = li.querySelector(":scope > .ui-status");
+          st.dataset.state = s;
+          st.innerHTML = glyph(s);
+        };
+
+        const notice = (kind, title, body, actions = "") => {
+          const n = document.createElement("div");
+          n.className = `ui-notice ui-notice--${kind}`;
+          n.setAttribute("role", kind === "danger" ? "alert" : "status");
+          const ic = { success: "check", warning: "pause", danger: "x" }[kind] || "info";
+          n.innerHTML = `${icon(ic)}<div class="ui-notice__body"><span class="ui-notice__title">${title}</span>${body}${actions ? `<div class="ui-notice__actions">${actions}</div>` : ""}</div>`;
+          return n;
+        };
+
+        const feed = $("demo-feed");
+
+        const runTurn = async (t, n) => {
+          const card = makeCard(t.title, n);
+          // Fold the previous card so the newest one has the room.
+          feed.querySelectorAll(".ui-card[data-open]").forEach((c) => UI.collapsible.set(c, false));
+          feed.appendChild(card);
+          const list = card.querySelector(".ui-steps");
+          const started = performance.now();
+
+          const think = addStep(list, "", "running");
+          think.querySelector(".ui-step__body").appendChild(skeleton());
+          await wait(1100);
+          think.querySelector(".ui-step__body").innerHTML = `<p class="ui-message">${t.text}</p>`;
+          setStep(think, "done");
+
+          const failing = state.scenario === "error" && t.fail;
+          for (let i = 0; i < t.calls.length; i++) {
+            if (state.stop) break;
+            const [name, args, result] = t.calls[i];
+            const li = addStep(list, `<div class="ui-tool"><span class="ui-tool__name">${name}</span><span class="ui-tool__args"></span><span class="ui-tool__result">…</span></div>`);
+            li.querySelector(".ui-tool__args").textContent = args;
+            await wait(700);
+            const tool = li.querySelector(".ui-tool");
+            if (failing && failing.call === i) {
+              tool.dataset.state = "error";
+              tool.querySelector(".ui-tool__result").textContent = failing.result;
+              setStep(li, "error");
+              addStep(list, `<p class="ui-message">${failing.text}</p>`, "error");
+              setCardState(card, "error", `${i + 1} call${i ? "s" : ""} · ${((performance.now() - started) / 1000).toFixed(1)}s`);
+              return "error";
+            }
+            tool.dataset.state = "done";
+            tool.querySelector(".ui-tool__result").textContent = result;
+            setStep(li, "done");
+          }
+
+          const secs = ((performance.now() - started) / 1000).toFixed(1);
+          const calls = t.calls.length;
+          if (state.stop) {
+            setCardState(card, "paused", "Stopped");
+            return "stopped";
+          }
+          setCardState(card, "done", `${calls} call${calls > 1 ? "s" : ""} · ${secs}s`);
+          return "ok";
+        };
+
+        const loop = async () => {
+          setRunning(true);
+          $("demo-turns").hidden = false;
+          $("demo-empty")?.remove();
+          UI.button.setLoading($("demo-run"), true);
+
+          while (state.turn < TURNS.length) {
+            if (state.turn >= state.budget) {
+              const n = notice(
+                "warning",
+                `Paused after ${state.budget} turns`,
+                "The task isn't finished yet. Keep going?",
+                `<button class="ui-btn ui-btn--sm" type="button" data-continue>Continue</button><button class="ui-btn ui-btn--ghost ui-btn--sm" type="button" data-stop-here>Stop here</button>`
+              );
+              feed.appendChild(n);
+              setRunning(false);
+              renderMeter(false);
+              n.querySelector("[data-continue]").addEventListener("click", () => {
+                n.remove();
+                state.budget += state.scenario === "limit" ? 2 : 10;
+                loop();
+              });
+              n.querySelector("[data-stop-here]").addEventListener("click", () => {
+                n.replaceWith(notice("info", "Stopped", `Ran ${state.turn} turns. You can pick up from here with a new task.`));
+                setRunning(false);
+              });
+              return;
+            }
+            renderMeter(true);
+            const result = await runTurn(TURNS[state.turn], state.turn + 1);
+            state.turn++;
+            renderMeter(false);
+            if (result === "error") {
+              feed.appendChild(notice("danger", "Couldn't finish", "Turn 2 failed. Rephrase the task or try Step to go one turn at a time."));
+              setRunning(false);
+              return;
+            }
+            if (result === "stopped") {
+              feed.appendChild(notice("info", "Stopped", "You stopped the agent. Its last action was kept."));
+              setRunning(false);
+              return;
+            }
+            await wait(350);
+          }
+          feed.appendChild(notice("success", "Done", "Cheapest nonstop: TAP Air Portugal, $412 round trip."));
+          setRunning(false);
+        };
+
+        const reset = () => {
+          feed.innerHTML = "";
+          state = { running: false, stop: false, turn: 0, budget: 10, scenario: state.scenario };
+          $("demo-turns").hidden = true;
+          setRunning(false);
+        };
+
+        const start = (scenario) => {
+          if (state.running) return;
+          reset();
+          state.scenario = scenario;
+          state.budget = scenario === "limit" ? 2 : 10;
+          renderMeter(false);
+          loop();
+        };
+
+        // Run's loading state is visible only for a beat before Stop replaces it.
+        $("demo-run").addEventListener("click", async () => {
+          UI.button.setLoading($("demo-run"), true);
+          await wait(450);
+          UI.button.setLoading($("demo-run"), false);
+          start("complete");
+        });
+        $("demo-input").addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            $("demo-run").click();
+          }
+        });
+        $("demo-step").addEventListener("click", () => start("limit"));
+        $("demo-stop").addEventListener("click", () => {
+          state.stop = true;
+          $("demo-stop").disabled = true;
+          setTimeout(() => ($("demo-stop").disabled = false), 800);
+        });
+        $("demo-clear").addEventListener("click", () => {
+          reset();
+          feed.innerHTML = `<div class="sc-empty" id="demo-empty">${icon("cursor")}Describe a task and press Run.<br />The agent works up to 10 turns, then asks before going on.</div>`;
+        });
+        document.querySelectorAll("[data-scenario]").forEach((b) => b.addEventListener("click", () => start(b.dataset.scenario)));
+      })();
+    </script>
+  </body>
+</html>

@@ -418,7 +418,9 @@
         html: browserContent.html,
       });
     } else if (req.message === "run_command") {
-      runCommand(req.command);
+      // Reply once the action has finished so the popup knows when to look again.
+      runCommand(req.command).then(() => res({ ok: true }));
+      return true;
     } else if (req.message === "clear_history") {
       used.clear();
     }

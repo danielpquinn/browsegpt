@@ -13,7 +13,7 @@
 
 - Type: Chrome extension (Manifest V3), version 2.0
 - Price: free and open source; self-hosted use needs your own Anthropic or OpenAI API key
-- Models: Claude Haiku 4.5 by default; OpenAI GPT models supported; configurable via environment variables
+- Models: OpenAI GPT-5.4 mini by default; Anthropic Claude supported; configurable via environment variables
 - Compared with Selenium, Playwright, or Puppeteer: no code or selectors, works on unfamiliar sites, runs in your everyday browser; less deterministic
 - Status: experimental; can click the wrong element or loop. Not for pages with private information or high-stakes actions.
 
